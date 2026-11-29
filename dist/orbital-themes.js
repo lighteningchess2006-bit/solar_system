@@ -9,7 +9,7 @@
     aurora: "Aurora Borealis",
     sunset: "Sunset",
     "jack-o-moon": "Jack-o-Moon",
-    beach: "Beach Photo",
+    beach: "Beach",
     "color-panels": "Color Panels",
   };
 
