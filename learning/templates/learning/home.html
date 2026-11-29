@@ -1,12 +1,40 @@
 {% extends 'learning/base.html' %}
 {% load static %}
+{% block extra_styles %}
+  <script src="{% static 'learning/home-calendar.js' %}" defer></script>
+{% endblock %}
 {% block content %}
-  <p class="eyebrow">WELCOME TO YOUR STUDY SPACE</p>
-  {% if user.is_authenticated %}
-    <p class="intro">Welcome, {{ user.username }}!</p>
-  {% endif %}
-  <h1>Big ideas.<br>Small steps.</h1>
-  <p class="intro">Welcome to Study Hub. Choose a subject and discover something new today.</p>
+  <div class="home-hero">
+    <div>
+      <p class="eyebrow">WELCOME TO YOUR STUDY SPACE</p>
+      {% if user.is_authenticated %}
+        <p class="intro">Welcome, {{ user.username }}!</p>
+      {% endif %}
+      <h1>Big ideas.<br>Small steps.</h1>
+      <p class="intro">Welcome to Study Hub. Choose a subject and discover something new today.</p>
+    </div>
+    <section class="home-calendar" data-home-calendar aria-label="Calendar" hidden>
+      <div class="home-calendar__navigation">
+        <button type="button" data-calendar-previous aria-label="Previous month">&lsaquo;</button>
+        <h2 id="home-calendar-month" data-calendar-month aria-live="polite" aria-atomic="true"></h2>
+        <button type="button" data-calendar-next aria-label="Next month">&rsaquo;</button>
+      </div>
+      <table aria-labelledby="home-calendar-month">
+        <thead>
+          <tr>
+            <th scope="col"><abbr title="Monday">Mon</abbr></th>
+            <th scope="col"><abbr title="Tuesday">Tue</abbr></th>
+            <th scope="col"><abbr title="Wednesday">Wed</abbr></th>
+            <th scope="col"><abbr title="Thursday">Thu</abbr></th>
+            <th scope="col"><abbr title="Friday">Fri</abbr></th>
+            <th scope="col"><abbr title="Saturday">Sat</abbr></th>
+            <th scope="col"><abbr title="Sunday">Sun</abbr></th>
+          </tr>
+        </thead>
+        <tbody data-calendar-days></tbody>
+      </table>
+    </section>
+  </div>
   <section class="subjects" aria-label="Study subjects">
     <article class="card science">
       <p class="number">01 / EXPLORE</p>
