@@ -1,13 +1,24 @@
 .plane-cursor {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
   width: 34px;
   height: 28px;
   z-index: 1000;
   pointer-events: none;
   perspective: 56px;
+  transform-origin: 50% 0;
   filter: drop-shadow(0 1px 2px #17345c80);
+  forced-color-adjust: none;
+}
+
+.plane-cursor::backdrop {
+  pointer-events: none;
+  background: transparent;
 }
 
 .plane-cursor__wing {
@@ -52,6 +63,13 @@
 @keyframes plane-wing-flap {
   from { transform: rotateY(0); }
   to { transform: rotateY(var(--raised-angle)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.plane-cursor-active,
+  :root.plane-cursor-active * {
+    cursor: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
