@@ -1,0 +1,11 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("assets/pixelify-sans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --orbital-typeface: "Pixelify Sans", system-ui, sans-serif;
+}
