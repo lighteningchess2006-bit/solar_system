@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'learning/study.css' %}">
-  <script src="{% static 'learning/plane-cursor.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'explorer/plane-cursor.css' %}">
+  <script src="{% static 'explorer/plane-cursor.js' %}" defer></script>
   {% block extra_styles %}{% endblock %}
 </head>
 <body>
@@ -29,10 +30,5 @@
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>Your space to learn, explore and ask questions.</footer>
-  <div class="plane-cursor" aria-hidden="true" hidden>
-    <span class="plane-cursor__wing plane-cursor__wing--left"></span>
-    <span class="plane-cursor__wing plane-cursor__wing--right"></span>
-    <span class="plane-cursor__body"></span>
-  </div>
 </body>
 </html>
