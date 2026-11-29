@@ -35,6 +35,11 @@
   clip-path: polygon(100% 0, 8% 61%, 0 90%, 100% 75%);
   transform-origin: right center;
   --raised-angle: 62deg;
+  --gem-center: 10px;
+  --gem-light: #f5cbff;
+  --gem-color: #a33ed6;
+  --gem-shadow: #521782;
+  --sparkle-delay: 0ms;
 }
 
 .plane-cursor__wing--right {
@@ -42,6 +47,38 @@
   clip-path: polygon(0 0, 92% 61%, 100% 90%, 0 75%);
   transform-origin: left center;
   --raised-angle: -62deg;
+  --gem-center: 7px;
+  --gem-light: #bdfff4;
+  --gem-color: #188c94;
+  --gem-shadow: #075265;
+  --sparkle-delay: -850ms;
+}
+
+.plane-cursor__wing::before,
+.plane-cursor__wing::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: var(--gem-center);
+  translate: -50% -50%;
+}
+
+.plane-cursor__wing::before {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: conic-gradient(
+    from 45deg, var(--gem-color) 0 25%, var(--gem-shadow) 25% 50%,
+    var(--gem-color) 50% 75%, var(--gem-light) 75%
+  );
+}
+
+.plane-cursor__wing::after {
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background: #fffdf7;
+  animation: plane-gem-sparkle 1700ms ease-in-out var(--sparkle-delay) infinite;
 }
 
 .plane-cursor__body {
@@ -63,6 +100,11 @@
 @keyframes plane-wing-flap {
   from { transform: rotateY(0); }
   to { transform: rotateY(var(--raised-angle)); }
+}
+
+@keyframes plane-gem-sparkle {
+  0%, 40%, 75%, 100% { opacity: 0; transform: scale(.35); }
+  55% { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
