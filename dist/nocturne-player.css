@@ -1,0 +1,21 @@
+.nocturne-player__button {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid #c2d7e65e;
+  border-radius: 5px;
+  background: #101c2c;
+  color: #f1f5fb;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.nocturne-player__button:hover {
+  background: #21354e;
+}
+
+.nocturne-player__status:not(:empty) {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+}

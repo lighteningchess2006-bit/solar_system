@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="{% static 'learning/study.css' %}">
   <link rel="stylesheet" href="{% static 'explorer/orbital-themes.css' %}">
   <script src="{% static 'explorer/orbital-themes.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'explorer/nocturne-player.css' %}">
+  <script src="{% static 'explorer/nocturne-player.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'explorer/plane-cursor.css' %}">
   <script src="{% static 'explorer/plane-cursor.js' %}" defer></script>
   {% block extra_styles %}{% endblock %}
@@ -20,6 +22,7 @@
     <a class="brand" href="{% url 'learning:home' %}">Study Hub<span>A little curiosity, every day.</span></a>
     <div class="study-header-tools">
       <div class="orbital-theme-picker" data-orbital-theme-picker></div>
+      <div data-nocturne-player></div>
       <nav aria-label="Account">
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'learning:logout' %}">
