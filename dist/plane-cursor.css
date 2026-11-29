@@ -26,7 +26,7 @@
   top: 8px;
   width: 17px;
   height: 14px;
-  background: linear-gradient(#77dafb, #2565bd);
+  background: linear-gradient(#ffe581, #c68a0b);
   animation: plane-wing-flap 560ms ease-in-out infinite alternate;
 }
 
