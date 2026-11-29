@@ -9,24 +9,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'learning/study.css' %}">
+  <link rel="stylesheet" href="{% static 'explorer/orbital-themes.css' %}">
+  <script src="{% static 'explorer/orbital-themes.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'explorer/plane-cursor.css' %}">
   <script src="{% static 'explorer/plane-cursor.js' %}" defer></script>
   {% block extra_styles %}{% endblock %}
 </head>
-<body>
+<body class="study-hub">
   <header>
     <a class="brand" href="{% url 'learning:home' %}">Study Hub<span>A little curiosity, every day.</span></a>
-    <nav aria-label="Account">
-      {% if user.is_authenticated %}
-        <form method="post" action="{% url 'learning:logout' %}">
-          {% csrf_token %}
-          <button class="button" type="submit">Log out</button>
-        </form>
-      {% else %}
-        <a href="{% url 'learning:login' %}">Log in</a>
-        <a class="button" href="{% url 'learning:signup' %}">Sign up</a>
-      {% endif %}
-    </nav>
+    <div class="study-header-tools">
+      <div class="orbital-theme-picker" data-orbital-theme-picker></div>
+      <nav aria-label="Account">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'learning:logout' %}">
+            {% csrf_token %}
+            <button class="button" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'learning:login' %}">Log in</a>
+          <a class="button" href="{% url 'learning:signup' %}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>Your space to learn, explore and ask questions.</footer>

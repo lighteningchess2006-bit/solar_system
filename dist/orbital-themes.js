@@ -4,6 +4,7 @@
 
   const storageKey = "orbital-background-theme";
   const themes = {
+    default: "Default",
     space: "Deep Space",
     aurora: "Aurora Borealis",
     sunset: "Sunset",
@@ -25,18 +26,27 @@
   picker.append(label);
 
   function applyTheme(value) {
-    const theme = Object.hasOwn(themes, value) ? value : "space";
+    const theme = Object.hasOwn(themes, value) ? value : "default";
     document.documentElement.dataset.orbitalTheme = theme;
     select.value = theme;
   }
 
-  let savedTheme;
-  try {
-    savedTheme = localStorage.getItem(storageKey);
-  } catch {
-    // The picker still works when the browser blocks storage.
+  function restoreTheme() {
+    try {
+      applyTheme(localStorage.getItem(storageKey));
+    } catch {
+      // Keep the current choice when the browser blocks storage.
+    }
   }
-  applyTheme(savedTheme);
+
+  applyTheme("default");
+  restoreTheme();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restoreTheme();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === storageKey || event.key === null) restoreTheme();
+  });
 
   select.addEventListener("change", () => {
     applyTheme(select.value);

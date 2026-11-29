@@ -1,3 +1,7 @@
+:root[data-orbital-theme="space"] {
+  --orbital-backdrop: radial-gradient(ellipse at 60% 48%, #16203b, #080e1d 65%, #040812);
+}
+
 :root[data-orbital-theme="aurora"] {
   --orbital-backdrop:
     radial-gradient(ellipse 92% 22% at 19% 41%, #60f1ad68, transparent 72%),
@@ -31,12 +35,12 @@
   --orbital-backdrop: var(--orbital-photo-veil), url("assets/orbital-color-panels.png");
 }
 
-:root[data-orbital-theme]:not([data-orbital-theme="space"]) body {
+:root[data-orbital-theme]:not([data-orbital-theme="default"]) body {
   isolation: isolate;
   min-height: 100vh;
 }
 
-:root[data-orbital-theme]:not([data-orbital-theme="space"]) body::before {
+:root[data-orbital-theme]:not([data-orbital-theme="default"]) body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -45,16 +49,22 @@
   pointer-events: none;
 }
 
-:root[data-orbital-theme]:not([data-orbital-theme="space"]) #stars {
+:root[data-orbital-theme]:not([data-orbital-theme="default"]) .orbital-splash[open] {
+  background:
+    radial-gradient(ellipse at center, #070b1570, #070b15d9),
+    var(--orbital-backdrop) center / cover no-repeat;
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="default"]):not([data-orbital-theme="space"]) #stars {
   opacity: .36;
 }
 
-:root[data-orbital-theme]:not([data-orbital-theme="space"]) :is(.workspace, .information) {
+:root[data-orbital-theme]:not([data-orbital-theme="default"]) :is(.workspace, .information) {
   border-radius: 12px;
   background: #070e1bc9;
 }
 
-:root[data-orbital-theme]:not([data-orbital-theme="space"]) :is(
+:root[data-orbital-theme]:not([data-orbital-theme="default"]) body:not(.study-hub) :is(
   .heading-note, .description, #description, .brand-sub, .volume-label,
   .meta, .footnote, .footnote a, .footnote button, .note, .data-notes,
   .data-notes a, #position, nav button, footer
