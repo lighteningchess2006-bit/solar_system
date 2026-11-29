@@ -62,6 +62,67 @@ footer { border-top: 1px solid #cfdaeb; padding: 24px 0; font-size: 13px; color:
 .form-alert { border-left: 3px solid #9c2920; background: #fff0ed; padding: 8px 12px; margin-bottom: 20px; }
 .account-switch { margin: 26px 0 0; padding-top: 24px; border-top: 1px solid #cfdaeb; font-size: 14px; color: #4c6382; }
 .account-switch a { font-weight: 650; color: #245da8; }
+
+.book-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 28px;
+  z-index: 1000;
+  pointer-events: none;
+  perspective: 80px;
+  filter: drop-shadow(0 2px 2px #17345c40);
+}
+
+.book-cursor::before,
+.book-cursor::after,
+.book-cursor__page {
+  box-sizing: border-box;
+  position: absolute;
+  top: 4px;
+  width: 17px;
+  height: 20px;
+  border: 1px solid #315f9b;
+  border-bottom-width: 3px;
+  background: repeating-linear-gradient(
+    to bottom, #fff8e7 0 4px, #e8d7b5 4px 5px
+  );
+}
+
+.book-cursor::before,
+.book-cursor::after {
+  content: "";
+}
+
+.book-cursor::before {
+  left: 0;
+  border-radius: 4px 2px 0 4px;
+  transform: skewY(10deg);
+}
+
+.book-cursor::after,
+.book-cursor__page {
+  left: 17px;
+  border-radius: 2px 4px 4px 0;
+  transform: skewY(-10deg);
+}
+
+.book-cursor__page {
+  z-index: 1;
+  transform-origin: left center;
+  animation: book-page-turn 2s ease-in-out infinite;
+}
+
+@keyframes book-page-turn {
+  0%, 35% { transform: skewY(-10deg) rotateY(0deg); }
+  75%, 100% { transform: skewY(-10deg) rotateY(-180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cursor { display: none; }
+}
+
 @media (max-width: 760px) {
   .account-layout { grid-template-columns: 1fr; gap: 24px; }
   .account-story h1 { font-size: 44px; }

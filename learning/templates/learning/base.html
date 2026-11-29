@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'learning/study.css' %}">
+  <script src="{% static 'learning/book-cursor.js' %}" defer></script>
   {% block extra_styles %}{% endblock %}
 </head>
 <body>
@@ -28,5 +29,8 @@
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>Your space to learn, explore and ask questions.</footer>
+  <div class="book-cursor" aria-hidden="true" hidden>
+    <span class="book-cursor__page"></span>
+  </div>
 </body>
 </html>
