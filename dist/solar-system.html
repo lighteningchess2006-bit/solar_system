@@ -24,6 +24,8 @@
     @media(max-width:650px){header{flex-wrap:wrap;gap:8px;padding-block:8px}.header-right{flex-wrap:wrap;gap:7px}.page-switch{min-height:30px;padding:0 8px;font-size:9px}.meta{font-size:8px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
   </style>
+  <link rel="stylesheet" href="orbital-themes.css">
+  <script src="orbital-themes.js" defer></script>
 </head>
 <body>
   <dialog class="orbital-splash" aria-label="Orbital introduction">
@@ -33,12 +35,13 @@
   </dialog>
   <script src="orbital-splash.js"></script>
   <div class="shell">
-    <header>
+    <header class="orbital-simulation-header">
       <div class="brand"><b aria-hidden="true">◉</b> ORBITAL &nbsp; / &nbsp; SOLAR SYSTEM</div>
       <nav class="header-right" aria-label="Explorer navigation">
         <a class="page-switch" href="/"><span aria-hidden="true">&larr;&nbsp;</span> Back to Study Hub</a>
         <a class="page-switch" href="index.html?view=gallery">Planet gallery</a>
         <div class="meta">The Sun · eight planets</div>
+        <div class="orbital-theme-picker" data-orbital-theme-picker></div>
       </nav>
     </header>
     <main>

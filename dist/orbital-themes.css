@@ -1,0 +1,122 @@
+:root[data-orbital-theme="aurora"] {
+  --orbital-backdrop:
+    radial-gradient(ellipse 92% 22% at 19% 41%, #60f1ad68, transparent 72%),
+    radial-gradient(ellipse 69% 25% at 63% 40%, #39c8ca65, transparent 73%),
+    radial-gradient(ellipse 68% 43% at 84% 55%, #7f49b765, transparent 80%),
+    linear-gradient(155deg, #060e23 7%, #103b3b 45%, #101432 75%, #090d1e);
+}
+
+:root[data-orbital-theme="sunset"] {
+  --orbital-backdrop:
+    radial-gradient(ellipse at 64% 67%, #f7ae646b, transparent 47%),
+    linear-gradient(180deg, #13182e 8%, #442747 40%, #a45656 66%, #753b40 81%, #20172b);
+}
+
+:root[data-orbital-theme="jack-o-moon"] {
+  --orbital-backdrop:
+    radial-gradient(circle at 79% 41%, #ffbf69 0 5%, #d57b46 5.3%, #a4503f60 10%, transparent 23%),
+    linear-gradient(143deg, #111026 18%, #352240 48%, #753434 70%, #954d23);
+}
+
+:root[data-orbital-theme="beach"],
+:root[data-orbital-theme="color-panels"] {
+  --orbital-photo-veil: linear-gradient(180deg, #07101bc9, #07101b67 47%, #07101bd9);
+}
+
+:root[data-orbital-theme="beach"] {
+  --orbital-backdrop: var(--orbital-photo-veil), url("assets/orbital-beach.png");
+}
+
+:root[data-orbital-theme="color-panels"] {
+  --orbital-backdrop: var(--orbital-photo-veil), url("assets/orbital-color-panels.png");
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="space"]) body {
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="space"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--orbital-backdrop) center / cover no-repeat;
+  pointer-events: none;
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="space"]) #stars {
+  opacity: .36;
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="space"]) :is(.workspace, .information) {
+  border-radius: 12px;
+  background: #070e1bc9;
+}
+
+:root[data-orbital-theme]:not([data-orbital-theme="space"]) :is(
+  .heading-note, .description, #description, .brand-sub, .volume-label,
+  .meta, .footnote, .footnote a, .footnote button, .note, .data-notes,
+  .data-notes a, #position, nav button, footer
+) {
+  color: #d1dce8;
+}
+
+.orbital-theme-picker__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d1dce8;
+  font-size: 11px;
+}
+
+.orbital-theme-picker__select {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #c2d7e65e;
+  border-radius: 5px;
+  background: #101c2c;
+  color: #f1f5fb;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.orbital-theme-picker__select:focus-visible {
+  outline: 2px solid #a7e4c4;
+  outline-offset: 3px;
+}
+
+.orbital-gallery-header {
+  height: auto;
+  min-height: 90px;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+
+.orbital-gallery-header .brand {
+  margin-inline-end: auto;
+}
+
+.orbital-simulation-header {
+  gap: 8px 16px;
+}
+
+.orbital-simulation-header .header-right {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .orbital-gallery-header {
+    height: auto;
+    min-height: 74px;
+  }
+}
+
+@media (max-width: 650px) {
+  .orbital-simulation-header .header-right {
+    justify-content: flex-start;
+  }
+}
