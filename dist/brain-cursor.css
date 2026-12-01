@@ -1,0 +1,71 @@
+.brain-cursor {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: clip;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.brain-cursor::backdrop {
+  pointer-events: none;
+  background: transparent;
+}
+
+.brain-cursor__icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-left: 4px;
+  font: 23px/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  filter: drop-shadow(0 1px 2px #42133799);
+}
+
+.brain-cursor__icon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #54234c;
+}
+
+.brain-cursor__particle {
+  position: absolute;
+  color: #ffd3ed;
+  font: bold 13px/1 ui-monospace, monospace;
+  text-shadow: 0 0 2px #4e1745, 0 0 3px #4e1745;
+  animation: brain-character-flight 620ms ease-out both;
+}
+
+.brain-cursor__particle:nth-of-type(odd) {
+  color: #bdefff;
+}
+
+@keyframes brain-character-flight {
+  from { transform: translate(-50%, -50%) scale(.7); }
+  35% { opacity: 1; }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--fly-x) - 50%), calc(var(--fly-y) - 50%)) scale(1.15);
+  }
+}
+
+:root.brain-cursor-active,
+:root.brain-cursor-active * {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-cursor__particle { display: none; }
+}

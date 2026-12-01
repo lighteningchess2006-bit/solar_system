@@ -151,6 +151,10 @@ WHITENOISE_AUTOREFRESH = False
 
 # Keep the original explorer and its relative asset paths together.
 STATICFILES_DIRS = [('explorer', BASE_DIR / 'dist')]
+STATICFILES_FINDERS = [
+    'config.staticfiles.ExplorerFileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
