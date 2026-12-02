@@ -8,7 +8,7 @@
   const supportsPopover = typeof layer.showPopover === "function";
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const digits = "0123456789";
-  const burstInterval = 65 / 100;
+  const burstInterval = 40;
   const flightDuration = 360;
   let particles = [];
   let frameId;
@@ -62,7 +62,7 @@
     }
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width / scale, height / scale);
-    context.font = "bold 11px monospace";
+    context.font = "bold 13px monospace";
     context.textAlign = "center";
     context.textBaseline = "middle";
 
@@ -70,7 +70,7 @@
     for (const particle of particles) {
       const age = (time - particle.born) / flightDuration;
       const travel = 1 - (1 - age) ** 2;
-      context.globalAlpha = 0.55 * (1 - age);
+      context.globalAlpha = 0.9 * (1 - age);
       context.fillStyle = particle.color;
       context.fillText(particle.text, particle.x + particle.dx * travel, particle.y + particle.dy * travel);
     }
