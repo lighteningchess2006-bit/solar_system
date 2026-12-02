@@ -28,18 +28,6 @@
   filter: drop-shadow(0 1px 2px #42133799);
 }
 
-.brain-cursor__icon::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px #54234c;
-}
-
 .brain-cursor__particles {
   position: absolute;
   inset: 0;
