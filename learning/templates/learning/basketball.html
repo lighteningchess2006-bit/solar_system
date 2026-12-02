@@ -4,6 +4,16 @@
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Basketball</h1>
   <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
+  <section class="welcome" aria-labelledby="nba-rules">
+    <h2 id="nba-rules">NBA rules</h2>
+    <ul class="basketball-rules">
+      <li><strong>Game clock.</strong> An NBA game has four 12-minute quarters. Each overtime period lasts five minutes. <a href="https://official.nba.com/rule-no-5-scoring-and-timing/">NBA scoring and timing</a></li>
+      <li><strong>Scoring.</strong> A made free throw is worth one point. A made field goal is worth two points on or inside the three-point line and three from beyond it. <a href="https://official.nba.com/rule-no-5-scoring-and-timing/">NBA scoring and timing</a></li>
+      <li><strong>Shot clock.</strong> The standard shot clock starts at 24 seconds. The ball must leave the shooter’s hand before time runs out and then hit the rim or go in. <a href="https://official.nba.com/rule-no-7-24-second-clock/">NBA shot clock rule</a></li>
+      <li><strong>Backcourt.</strong> Once a team controls the ball in its backcourt, it normally has eight seconds to get it into the frontcourt. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+    </ul>
+    <a class="button" href="{% url 'learning:basketball_quiz' %}">Take the basketball quiz! <span aria-hidden="true">&rarr;</span></a>
+  </section>
   <section class="subjects" aria-label="Basketball skills">
     <article class="card">
       <h2>Dribble</h2>
