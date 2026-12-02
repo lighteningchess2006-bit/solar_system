@@ -1,0 +1,25 @@
+{% extends 'learning/base.html' %}
+{% block title %}Basketball | Study Hub{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
+  <h1>Basketball</h1>
+  <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
+  <section class="subjects" aria-label="Basketball skills">
+    <article class="card">
+      <h2>Dribble</h2>
+      <p>Bend your knees slightly and use your fingertips to bounce the ball. Keep it low and look up so you can see your teammates.</p>
+    </article>
+    <article class="card">
+      <h2>Pass</h2>
+      <p>For a chest pass, hold the ball at chest height, step toward your teammate and push it toward their hands. For a bounce pass, send it to the floor so it rises toward them.</p>
+    </article>
+    <article class="card">
+      <h2>Shoot</h2>
+      <p>Start close to the hoop. Aim at the rim, straighten your legs and shooting arm, and let your wrist follow through toward the basket.</p>
+    </article>
+  </section>
+  <section class="welcome basketball" aria-labelledby="practice">
+    <h2 id="practice">Practice challenge</h2>
+    <p>Try 10 low dribbles with each hand, five chest passes with a partner and five close-range shots.</p>
+  </section>
+{% endblock %}
