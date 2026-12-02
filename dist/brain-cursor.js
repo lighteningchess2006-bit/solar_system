@@ -3,10 +3,17 @@
   const root = document.documentElement;
   const layer = document.createElement("div");
   const brain = document.createElement("span");
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
   const supportsPopover = typeof layer.showPopover === "function";
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const digits = "0123456789";
-  let burstTimer;
+  const burstInterval = 65 / 100;
+  const flightDuration = 360;
+  let particles = [];
+  let frameId;
+  let lastFrame;
+  let elapsedSinceBurst;
   let pointerX;
   let pointerY;
 
@@ -17,34 +24,68 @@
 
   brain.className = "brain-cursor__icon";
   brain.textContent = "\u{1F9E0}";
-  layer.append(brain);
+  canvas.className = "brain-cursor__particles";
+  layer.append(canvas, brain);
   document.body.append(layer);
 
-  function emitCharacter(characters, direction) {
-    const particle = document.createElement("span");
-    const distance = 26 + Math.random() * 22;
-    particle.className = "brain-cursor__particle";
-    particle.textContent = characters[Math.floor(Math.random() * characters.length)];
-    particle.style.left = `${pointerX + 15}px`;
-    particle.style.top = `${pointerY + 11}px`;
-    particle.style.setProperty("--fly-x", `${Math.cos(direction) * distance}px`);
-    particle.style.setProperty("--fly-y", `${Math.sin(direction) * distance}px`);
-    particle.addEventListener("animationend", () => particle.remove(), { once: true });
-    layer.append(particle);
+  function emitCharacter(characters, color, direction, born) {
+    const distance = 42 + Math.random() * 78;
+    particles.push({
+      text: characters[Math.floor(Math.random() * characters.length)],
+      color,
+      x: pointerX + 15,
+      y: pointerY + 11,
+      dx: Math.cos(direction) * distance,
+      dy: Math.sin(direction) * distance,
+      born
+    });
   }
 
-  function emitBurst() {
-    const direction = Math.random() * Math.PI * 2;
-    emitCharacter(letters, direction);
-    emitCharacter(digits, direction + Math.PI);
+  function drawParticles(time) {
+    const elapsed = lastFrame === undefined ? burstInterval : Math.min(time - lastFrame, 34);
+    lastFrame = time;
+    elapsedSinceBurst += elapsed;
+    while (elapsedSinceBurst >= burstInterval) {
+      elapsedSinceBurst -= burstInterval;
+      const direction = Math.random() * Math.PI * 2;
+      const born = time - elapsedSinceBurst;
+      emitCharacter(letters, "#ffd3ed", direction, born);
+      emitCharacter(digits, "#bdefff", direction + Math.PI, born);
+    }
+
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(canvas.clientWidth * scale);
+    const height = Math.round(canvas.clientHeight * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, width / scale, height / scale);
+    context.font = "bold 11px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+
+    particles = particles.filter((particle) => time - particle.born < flightDuration);
+    for (const particle of particles) {
+      const age = (time - particle.born) / flightDuration;
+      const travel = 1 - (1 - age) ** 2;
+      context.globalAlpha = 0.55 * (1 - age);
+      context.fillStyle = particle.color;
+      context.fillText(particle.text, particle.x + particle.dx * travel, particle.y + particle.dy * travel);
+    }
+    frameId = requestAnimationFrame(drawParticles);
   }
 
   function updateParticles() {
-    clearInterval(burstTimer);
-    layer.replaceChildren(brain);
-    if (!layer.hidden && motion.matches) {
-      emitBurst();
-      burstTimer = setInterval(emitBurst, 65);
+    cancelAnimationFrame(frameId);
+    particles = [];
+    lastFrame = undefined;
+    elapsedSinceBurst = 0;
+    if (context) {
+      context.resetTransform();
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (!layer.hidden && motion.matches) frameId = requestAnimationFrame(drawParticles);
     }
   }
 
