@@ -6,7 +6,7 @@
   const supportsPopover = typeof layer.showPopover === "function";
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const digits = "0123456789";
-  let lastBurst = -Infinity;
+  let burstTimer;
   let pointerX;
   let pointerY;
 
@@ -33,13 +33,27 @@
     layer.append(particle);
   }
 
+  function emitBurst() {
+    const direction = Math.random() * Math.PI * 2;
+    emitCharacter(letters, direction);
+    emitCharacter(digits, direction + Math.PI);
+  }
+
+  function updateParticles() {
+    clearInterval(burstTimer);
+    layer.replaceChildren(brain);
+    if (!layer.hidden && motion.matches) {
+      emitBurst();
+      burstTimer = setInterval(emitBurst, 65);
+    }
+  }
+
   function hideBrain() {
     if (layer.hidden) return;
     root.classList.remove("brain-cursor-active");
     if (supportsPopover && layer.matches(":popover-open")) layer.hidePopover();
     layer.hidden = true;
-    layer.replaceChildren(brain);
-    lastBurst = -Infinity;
+    updateParticles();
   }
 
   window.addEventListener("pointermove", (event) => {
@@ -49,7 +63,6 @@
       return;
     }
 
-    const moved = pointerX !== event.clientX || pointerY !== event.clientY;
     pointerX = event.clientX;
     pointerY = event.clientY;
     brain.style.transform = `translate(${pointerX}px, ${pointerY}px)`;
@@ -58,13 +71,7 @@
       layer.hidden = false;
       if (supportsPopover) layer.showPopover();
       root.classList.add("brain-cursor-active");
-    }
-
-    if (motion.matches && moved && event.timeStamp - lastBurst >= 65) {
-      const direction = Math.random() * Math.PI * 2;
-      emitCharacter(letters, direction);
-      emitCharacter(digits, direction + Math.PI);
-      lastBurst = event.timeStamp;
+      updateParticles();
     }
   }, { passive: true });
 
@@ -73,5 +80,5 @@
     if (event.pointerType !== "mouse") hideBrain();
   }, { passive: true });
   window.addEventListener("blur", hideBrain);
-  motion.addEventListener("change", hideBrain);
+  motion.addEventListener("change", updateParticles);
 })();
