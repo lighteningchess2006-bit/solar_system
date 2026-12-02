@@ -45,7 +45,7 @@
   color: #ffd3ed;
   font: bold 13px/1 ui-monospace, monospace;
   text-shadow: 0 0 2px #4e1745, 0 0 3px #4e1745;
-  animation: brain-character-flight 620ms ease-out both;
+  animation: brain-character-flight 360ms ease-out both;
 }
 
 .brain-cursor__particle:nth-of-type(odd) {
