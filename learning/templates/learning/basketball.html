@@ -6,13 +6,31 @@
   <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
   <section class="welcome" aria-labelledby="nba-rules">
     <h2 id="nba-rules">NBA rules</h2>
+    <p>Use these rules to follow an NBA game and prepare for the quiz.</p>
+    <a class="button" href="{% url 'learning:basketball_quiz' %}">Take the basketball quiz! <span aria-hidden="true">&rarr;</span></a>
+
+    <h3>Scoring and clocks</h3>
     <ul class="basketball-rules">
       <li><strong>Game clock.</strong> An NBA game has four 12-minute quarters. Each overtime period lasts five minutes. <a href="https://official.nba.com/rule-no-5-scoring-and-timing/">NBA scoring and timing</a></li>
-      <li><strong>Scoring.</strong> A made free throw is worth one point. A made field goal is worth two points on or inside the three-point line and three from beyond it. <a href="https://official.nba.com/rule-no-5-scoring-and-timing/">NBA scoring and timing</a></li>
-      <li><strong>Shot clock.</strong> The standard shot clock starts at 24 seconds. The ball must leave the shooter’s hand before time runs out and then hit the rim or go in. <a href="https://official.nba.com/rule-no-7-24-second-clock/">NBA shot clock rule</a></li>
-      <li><strong>Backcourt.</strong> Once a team controls the ball in its backcourt, it normally has eight seconds to get it into the frontcourt. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+      <li><strong>Scoring.</strong> A made free throw earns one point. A field goal from on or inside the three-point line earns two. A shot taken from beyond the line earns three if it goes in, even if the shooter lands inside the arc after releasing the ball. <a href="https://official.nba.com/rule-no-5-scoring-and-timing/">NBA scoring and timing</a></li>
+      <li><strong>Shot clock.</strong> A team normally has 24 seconds to shoot after taking possession. The ball must leave the shooter’s hand before time runs out and then hit the rim or go in. After a missed shot hits the rim and the offense gets the rebound, the clock resets to 14 seconds. <a href="https://official.nba.com/rule-no-7-24-second-clock/">NBA shot clock rule</a></li>
     </ul>
-    <a class="button" href="{% url 'learning:basketball_quiz' %}">Take the basketball quiz! <span aria-hidden="true">&rarr;</span></a>
+
+    <h3>Moving the ball</h3>
+    <ul class="basketball-rules">
+      <li><strong>Backcourt.</strong> A team normally has eight seconds to move the ball from its own half into the attacking half. Once it controls the ball there, a player usually cannot be the first to touch it after their team sends it back across midcourt. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+      <li><strong>Double dribble and carrying.</strong> If you choose to stop dribbling and still control the ball, starting again is a double dribble. Putting a hand under the ball to pause it and then continuing the dribble is carrying. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+      <li><strong>Traveling.</strong> If you gather the ball while moving, you can take up to two steps to stop, pass or shoot. If you catch the ball while standing still, you can turn with one foot planted as your pivot foot. Release the ball before lifting that foot to start a dribble. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+      <li><strong>Out of bounds.</strong> A player touching a boundary line is out of bounds. If a loose ball bounces out, the team that last touched it usually loses possession. On a throw-in, the passer has five seconds to release the ball after receiving and controlling it. <a href="https://official.nba.com/rule-no-8-out-of-bounds-and-throw-in/">NBA boundary and throw-in rules</a></li>
+    </ul>
+
+    <h3>Play near the basket</h3>
+    <ul class="basketball-rules">
+      <li><strong>Three seconds in the lane.</strong> Once the offense controls the ball in the attacking half, an attacking player generally has three seconds in the painted area near the basket. A defender in that area generally has three seconds to actively guard an opponent or leave the lane. <a href="https://official.nba.com/rule-no-10-violations-and-penalties/">NBA violations rule</a></li>
+      <li><strong>Goaltending.</strong> If a defender touches a shot while it’s coming down and still has a chance to go in, the shooting team gets the points the shot was worth. <a href="https://official.nba.com/rule-no-11-basket-interference-goaltending/">NBA goaltending rule</a></li>
+      <li><strong>Personal fouls.</strong> Illegal contact such as holding or pushing an opponent can be a personal foul. Teams play with five players on the court, and a player normally fouls out after six personal fouls. <a href="https://official.nba.com/rule-no-12-fouls-and-penalties/">NBA foul rules</a> and <a href="https://official.nba.com/rule-no-3-players-substitutes-and-coaches/">player rules</a></li>
+      <li><strong>Shooting fouls.</strong> If a defender commits a common foul while a player shoots and the shot misses, the shooter gets two or three free throws, depending on the shot’s point value. If the basket goes in, the points count and the shooter gets one free throw. <a href="https://official.nba.com/rule-no-12-fouls-and-penalties/">NBA foul rules</a></li>
+    </ul>
   </section>
   <section class="subjects" aria-label="Basketball skills">
     <article class="card">

@@ -6,21 +6,25 @@
   {% if results %}
     <section class="welcome" aria-labelledby="quiz-score">
       <h2 id="quiz-score">You got {{ score }} out of {{ results|length }}</h2>
+      {% if score == question_count %}<p><strong>Perfect score!</strong></p>{% endif %}
       <ol class="basketball-rules">
-        {% for question, selected, answer in results %}
+        {% for question, selected in results %}
           <li>
-            <strong>{{ question }}</strong><br>
-            {% if selected == answer %}Correct. {{ answer }}
-            {% else %}You chose {{ selected }}. The correct answer is {{ answer }}.{% endif %}
+            <strong>{{ question.prompt }}</strong><br>
+            {% if selected == question.answer %}Correct. {{ question.answer }}.
+            {% else %}You chose {{ selected }}. The correct answer is {{ question.answer }}.{% endif %}
+            {{ question.explanation }} <a href="{{ question.rule_url }}">Read the NBA rule</a>
           </li>
         {% endfor %}
       </ol>
-      <a class="button" href="{% url 'learning:basketball_quiz' %}">Try again</a>
+      <a class="button" href="{% url 'learning:basketball_quiz' %}?previous={{ attempt|urlencode }}">Try a new set of questions</a>
     </section>
   {% else %}
-    <p class="intro">Pick one answer for each question.</p>
+    <p class="intro">Pick one answer for each of the {{ question_count }} questions. Play again for a new set.</p>
+    {% if attempt_error %}<p role="alert">That quiz attempt could not be loaded. You can start again with the questions below.</p>{% endif %}
     <form class="welcome basketball-quiz" method="post">
       {% csrf_token %}
+      <input type="hidden" name="attempt" value="{{ attempt }}">
       {% for field in form %}
         <fieldset class="basketball-question"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}>
           <legend>{{ field.label }}</legend>

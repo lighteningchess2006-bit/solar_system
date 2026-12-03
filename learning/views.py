@@ -2,7 +2,13 @@ from django import forms
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
+
+from .basketball_quiz import NBA_QUIZ, new_attempt, read_attempt
+
+
+QUIZ_COOKIE = 'basketball_quiz_previous'
 
 
 @require_http_methods(['GET', 'POST'])
@@ -28,31 +34,51 @@ def basketball(request):
     return render(request, 'learning/basketball.html')
 
 
-NBA_QUIZ = {
-    'quarter': ('How long is an NBA regulation quarter?', ('10 minutes', '12 minutes', '15 minutes'), '12 minutes'),
-    'shot_clock': ('How long is the standard NBA shot clock?', ('14 seconds', '30 seconds', '24 seconds'), '24 seconds'),
-    'free_throw': ('How many points is a made free throw worth?', ('1 point', '2 points', '3 points'), '1 point'),
-    'backcourt': ('How long does a team normally have to get the ball out of its backcourt?', ('5 seconds', '8 seconds', '12 seconds'), '8 seconds'),
-}
-
-
+@never_cache
 @require_http_methods(['GET', 'POST'])
 def basketball_quiz(request):
-    form = forms.Form(request.POST if request.method == 'POST' else None)
-    for name, (question, options, _) in NBA_QUIZ.items():
+    submitted = request.method == 'POST'
+    attempt = request.POST.get('attempt') if submitted else None
+    question_names = read_attempt(attempt)
+    fresh_round = not question_names
+    if fresh_round:
+        question_names, attempt = new_attempt(
+            request.COOKIES.get(QUIZ_COOKIE), request.GET.get('previous'),
+        )
+
+    form = forms.Form(request.POST if submitted and not fresh_round else None)
+    for name in question_names:
+        question = NBA_QUIZ[name]
         form.fields[name] = forms.ChoiceField(
-            label=question,
-            choices=[(option, option) for option in options],
+            label=question.prompt,
+            choices=[(option, option) for option in question.options],
             widget=forms.RadioSelect,
         )
 
     results = None
     if form.is_valid():
         results = [
-            (question, form.cleaned_data[name], answer)
-            for name, (question, _, answer) in NBA_QUIZ.items()
+            (NBA_QUIZ[name], form.cleaned_data[name])
+            for name in question_names
         ]
-    score = sum(selected == answer for _, selected, answer in results) if results else None
-    return render(request, 'learning/basketball_quiz.html', {
-        'form': form, 'results': results, 'score': score,
-    })
+    score = sum(selected == question.answer for question, selected in results) if results else None
+    attempt_error = submitted and fresh_round
+    response = render(request, 'learning/basketball_quiz.html', {
+        'form': form,
+        'results': results,
+        'score': score,
+        'attempt': attempt,
+        'attempt_error': attempt_error,
+        'question_count': len(question_names),
+    }, status=400 if attempt_error else 200)
+    if fresh_round:
+        response.set_cookie(
+            QUIZ_COOKIE,
+            attempt,
+            max_age=30 * 24 * 60 * 60,
+            path=request.path,
+            secure=request.is_secure(),
+            httponly=True,
+            samesite='Lax',
+        )
+    return response

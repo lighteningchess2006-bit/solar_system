@@ -1,6 +1,11 @@
+from urllib.parse import urlencode
+
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils.html import escape
+
+from .basketball_quiz import NBA_QUIZ, QUIZ_LENGTH
 
 
 @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver'])
@@ -87,3 +92,60 @@ class AuthenticationTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         for name in ['signup', 'login', 'logout']:
             self.assertEqual(client.post(reverse('learning:' + name), {}).status_code, 403)
+
+
+class BasketballQuizTests(SimpleTestCase):
+    def setUp(self):
+        self.url = reverse('learning:basketball_quiz')
+
+    def answers_for(self, quiz):
+        return {
+            'attempt': quiz.context['attempt'],
+            **{name: NBA_QUIZ[name].answer for name in quiz.context['form'].fields},
+        }
+
+    def test_perfect_score_can_be_followed_by_different_questions(self):
+        first = self.client.get(self.url)
+        first_questions = set(first.context['form'].fields)
+        self.assertEqual(len(first_questions), QUIZ_LENGTH)
+        self.assertIn('no-store', first['Cache-Control'])
+
+        result = self.client.post(self.url, self.answers_for(first))
+        self.assertEqual(result.context['score'], QUIZ_LENGTH)
+        self.assertContains(result, 'Perfect score!')
+        self.assertContains(result, 'Try a new set of questions')
+
+        retry = self.url + '?' + urlencode({'previous': first.context['attempt']})
+        second = self.client.get(retry)
+        second_questions = set(second.context['form'].fields)
+        self.assertEqual(len(second_questions), QUIZ_LENGTH)
+        self.assertTrue(first_questions.isdisjoint(second_questions))
+
+    def test_an_earlier_tab_is_graded_against_its_own_questions(self):
+        earlier = self.client.get(self.url)
+        earlier_answers = self.answers_for(earlier)
+        self.client.get(self.url)
+
+        response = self.client.post(self.url, earlier_answers)
+        self.assertEqual(response.context['score'], QUIZ_LENGTH)
+        first_question = NBA_QUIZ[next(iter(earlier.context['form'].fields))]
+        self.assertContains(response, escape(first_question.explanation))
+
+    def test_missing_answer_preserves_the_attempt(self):
+        quiz = self.client.get(self.url)
+        incomplete = self.answers_for(quiz)
+        question = next(iter(quiz.context['form'].fields))
+        del incomplete[question]
+
+        response = self.client.post(self.url, incomplete)
+        self.assertIn(question, response.context['form'].errors)
+        self.assertEqual(list(response.context['form'].fields), list(quiz.context['form'].fields))
+        self.assertEqual(response.context['attempt'], quiz.context['attempt'])
+
+    def test_tampered_attempt_is_rejected(self):
+        quiz = self.client.get(self.url)
+        answers = self.answers_for(quiz)
+        answers['attempt'] += 'invalid'
+        response = self.client.post(self.url, answers)
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(response.context['score'])
