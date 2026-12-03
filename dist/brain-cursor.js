@@ -33,8 +33,8 @@
     particles.push({
       text: characters[Math.floor(Math.random() * characters.length)],
       color,
-      x: pointerX + 15,
-      y: pointerY + 11,
+      x: pointerX - 5,
+      y: pointerY - 11,
       dx: Math.cos(direction) * distance,
       dy: Math.sin(direction) * distance,
       born
@@ -106,7 +106,7 @@
 
     pointerX = event.clientX;
     pointerY = event.clientY;
-    brain.style.transform = `translate(${pointerX}px, ${pointerY}px)`;
+    brain.style.transform = `translate(${pointerX}px, ${pointerY}px) translate(-70%, -95%)`;
 
     if (layer.hidden) {
       layer.hidden = false;
