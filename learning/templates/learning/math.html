@@ -1,0 +1,37 @@
+{% extends 'learning/base.html' %}
+{% block title %}Math | Study Hub{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
+  <h1>Math</h1>
+  <p class="intro">Choose a topic to learn a rule and see it applied in a worked example.</p>
+  <nav aria-label="Math topics">
+    <a class="button" href="#algebra">Algebra</a>
+    <a class="button" href="#trigonometric-identities">Trigonometric Identities</a>
+    <a class="button" href="#calculus">Calculus</a>
+    <a class="button" href="#probability-statistics">Probability &amp; Statistics</a>
+  </nav>
+
+  <section class="welcome" aria-labelledby="algebra">
+    <h2 id="algebra">Algebra</h2>
+    <p>Use a letter such as <var>x</var> for an unknown number. To solve an equation, keep the two sides equal by applying the same operation to both.</p>
+    <p><strong>Worked example.</strong> To solve 3<var>x</var> + 5 = 20, subtract 5 from each side to get 3<var>x</var> = 15. Divide both sides by 3 to get <var>x</var> = 5.</p>
+  </section>
+
+  <section class="welcome" aria-labelledby="trigonometric-identities">
+    <h2 id="trigonometric-identities">Trigonometric Identities</h2>
+    <p>An identity is an equation that holds for every angle where both sides are defined. The Pythagorean identity is sin<sup>2</sup> <var>θ</var> + cos<sup>2</sup> <var>θ</var> = 1.</p>
+    <p><strong>Worked example.</strong> For 30°, sin 30° = 1/2. Substituting gives cos<sup>2</sup> 30° = 1 − 1/4 = 3/4. Since cosine is positive at 30°, cos 30° = √3/2.</p>
+  </section>
+
+  <section class="welcome" aria-labelledby="calculus">
+    <h2 id="calculus">Calculus</h2>
+    <p>A derivative measures how fast something is changing at a specific point. A definite integral measures how much a quantity accumulates over an interval.</p>
+    <p><strong>Worked example.</strong> The derivative of <var>f</var>(<var>x</var>) = <var>x</var><sup>2</sup> is 2<var>x</var>. At <var>x</var> = 3, the slope is 6. Going the other way, the integral of 2<var>x</var> from 0 to 3 is 3<sup>2</sup> − 0<sup>2</sup> = 9.</p>
+  </section>
+
+  <section class="welcome" aria-labelledby="probability-statistics">
+    <h2 id="probability-statistics">Probability &amp; Statistics</h2>
+    <p><strong>Probability</strong> measures how likely an event is. A fair six-sided die has six equally likely outcomes, so the chance of rolling an even number is 3/6 = 1/2.</p>
+    <p><strong>Statistics</strong> helps us describe data. For 2, 4 and 9, the mean is (2 + 4 + 9) ÷ 3 = 5, the median is the middle value, 4, and the range is 9 − 2 = 7.</p>
+  </section>
+{% endblock %}

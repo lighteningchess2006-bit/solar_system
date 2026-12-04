@@ -30,6 +30,10 @@ def science(request):
     return render(request, 'learning/science.html')
 
 
+def math(request):
+    return render(request, 'learning/math.html')
+
+
 def basketball(request):
     return render(request, 'learning/basketball.html')
 
