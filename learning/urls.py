@@ -7,7 +7,8 @@ app_name = 'learning'
 
 urlpatterns = [
     path('accounts/signup/', views.signup, name='signup'),
-    path('accounts/login/', auth_views.LoginView.as_view(template_name='learning/login.html'), name='login'),
+    path('accounts/login/', views.StudentLoginView.as_view(), name='login'),
+    path('accounts/login/pin/', views.login_pin, name='login_pin'),
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', views.home, name='home'),
     path('science/', views.science, name='science'),

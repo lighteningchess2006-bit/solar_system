@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils.html import escape
 
 from .basketball_quiz import NBA_QUIZ, QUIZ_LENGTH
+from .models import LoginPIN
 
 
 @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver'])
@@ -33,9 +34,13 @@ from django.urls import reverse
 
 class AuthenticationTests(TestCase):
     password = 'Curious-Student-482!'
+    pin = '048269'
 
     def signup(self, **changes):
-        data = {'username': 'student', 'password1': self.password, 'password2': self.password}
+        data = {
+            'username': 'student', 'password1': self.password, 'password2': self.password,
+            'pin': self.pin, 'pin_confirmation': self.pin,
+        }
         data.update(changes)
         return self.client.post(reverse('learning:signup'), data)
 
@@ -57,18 +62,21 @@ class AuthenticationTests(TestCase):
         self.client.post(reverse('learning:logout'))
         self.assertNotContains(self.client.get(home_url), 'data-timetable-form')
 
-    def test_signup_hashes_password_signs_in_and_shows_username(self):
+    def test_signup_hashes_password_and_pin_and_signs_in(self):
         self.assertRedirects(self.signup(), reverse('learning:home'))
         user = get_user_model().objects.get(username='student')
         self.assertNotEqual(user.password, self.password)
         self.assertTrue(user.check_password(self.password))
+        self.assertNotEqual(user.login_pin.pin_hash, self.pin)
+        self.assertEqual(LoginPIN.verify(user, self.pin), 'valid')
         self.assertEqual(int(self.client.session[SESSION_KEY]), user.pk)
         self.assertContains(self.client.get(reverse('learning:home')), 'Welcome, student!')
 
     def test_invalid_signup_does_not_create_user(self):
         for changes, field in [({'password2': 'different'}, 'password2'),
                                ({'password1': '123', 'password2': '123'}, 'password2'),
-                               ({'username': ''}, 'username')]:
+                               ({'username': ''}, 'username'),
+                               ({'pin_confirmation': '999999'}, 'pin_confirmation')]:
             with self.subTest(changes=changes):
                 response = self.signup(**changes)
                 self.assertEqual(response.status_code, 200)
@@ -83,27 +91,57 @@ class AuthenticationTests(TestCase):
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_login_and_logout(self):
-        get_user_model().objects.create_user(username='student', password=self.password)
+        self.signup()
+        self.client.post(reverse('learning:logout'))
         url = reverse('learning:login')
+        pin_url = reverse('learning:login_pin')
+        self.assertContains(self.client.get(url), 'autocomplete="current-password"')
         response = self.client.post(url, {'username': 'student', 'password': 'wrong'})
         self.assertTrue(response.context['form'].non_field_errors())
         self.assertNotIn(SESSION_KEY, self.client.session)
-        self.assertRedirects(self.client.post(url, {'username': 'student', 'password': self.password}), reverse('learning:home'))
+        self.assertRedirects(self.client.post(pin_url, {'pin': self.pin}), url)
+        self.assertRedirects(self.client.post(url, {'username': 'student', 'password': self.password}), pin_url)
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        self.assertNotContains(self.client.get(reverse('learning:home')), 'data-timetable-form')
+        self.assertContains(self.client.post(pin_url, {'pin': '000000'}), 'That PIN was incorrect.')
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        self.assertRedirects(self.client.post(pin_url, {'pin': self.pin}), reverse('learning:home'))
         self.assertEqual(self.client.get(reverse('learning:logout')).status_code, 405)
         self.assertIn(SESSION_KEY, self.client.session)
         self.assertRedirects(self.client.post(reverse('learning:logout')), reverse('learning:home'))
         self.assertNotIn(SESSION_KEY, self.client.session)
         self.assertNotContains(self.client.get(reverse('learning:home')), 'Welcome, student!')
 
-    def test_login_rejects_external_redirect(self):
-        get_user_model().objects.create_user(username='student', password=self.password)
+    def test_existing_account_can_choose_pin_after_password(self):
+        user = get_user_model().objects.create_user(username='student', password=self.password)
+        pin_url = reverse('learning:login_pin')
         response = self.client.post(reverse('learning:login'), {
             'username': 'student', 'password': self.password, 'next': 'https://example.com/'})
-        self.assertRedirects(response, reverse('learning:home'))
+        self.assertRedirects(response, pin_url)
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        self.assertContains(self.client.get(pin_url), 'Set up your PIN')
+        self.assertRedirects(self.client.post(pin_url, {
+            'pin': self.pin, 'pin_confirmation': self.pin,
+        }), reverse('learning:home'))
+        self.assertEqual(LoginPIN.verify(user, self.pin), 'valid')
+
+    def test_incorrect_pin_limit_survives_new_password_challenge(self):
+        self.signup()
+        self.client.post(reverse('learning:logout'))
+        url = reverse('learning:login')
+        pin_url = reverse('learning:login_pin')
+        credentials = {'username': 'student', 'password': self.password}
+        self.client.post(url, credentials)
+        for _ in range(LoginPIN.MAX_FAILURES):
+            response = self.client.post(pin_url, {'pin': '000000'})
+        self.assertContains(response, 'Too many incorrect PINs')
+        self.client.post(url, credentials)
+        self.assertContains(self.client.post(pin_url, {'pin': self.pin}), 'Too many incorrect PINs')
+        self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_auth_posts_require_csrf(self):
         client = Client(enforce_csrf_checks=True)
-        for name in ['signup', 'login', 'logout']:
+        for name in ['signup', 'login', 'login_pin', 'logout']:
             self.assertEqual(client.post(reverse('learning:' + name), {}).status_code, 403)
 
 

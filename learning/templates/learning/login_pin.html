@@ -1,0 +1,22 @@
+{% extends 'learning/base.html' %}
+{% block title %}{% if setting_up %}Set up your PIN{% else %}Enter your PIN{% endif %} | Study Hub{% endblock %}
+{% block content %}
+<section class="account-layout" aria-labelledby="account-title">
+  <div class="account-story">
+    <h1 id="account-title">{% if setting_up %}Set up your PIN{% else %}Enter your PIN{% endif %}</h1>
+    {% if setting_up %}
+      <p class="intro">Choose a six-digit PIN to type after your password when you log in.</p>
+    {% else %}
+      <p class="intro">Type your PIN to finish logging in.</p>
+    {% endif %}
+  </div>
+  <div class="account-panel">
+    <form class="auth-form" method="post">
+      {% csrf_token %}
+      {% include 'learning/account_fields.html' %}
+      <button class="button" type="submit">{% if setting_up %}Save PIN and log in{% else %}Log in{% endif %} <span aria-hidden="true">&rarr;</span></button>
+    </form>
+    <p class="account-switch"><a href="{% url 'learning:login' %}">Use a different account</a></p>
+  </div>
+</section>
+{% endblock %}
