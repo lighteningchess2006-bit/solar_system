@@ -44,6 +44,19 @@ class AuthenticationTests(TestCase):
             self.assertEqual(self.client.get(reverse('learning:' + name)).status_code, 200)
         self.assertContains(self.client.get(reverse('learning:home')), 'Sign up')
 
+    def test_timetable_form_requires_login(self):
+        home_url = reverse('learning:home')
+        guest = self.client.get(home_url)
+        self.assertContains(guest, 'data-home-calendar')
+        self.assertContains(guest, 'Log in to add timetable entries')
+        self.assertNotContains(guest, 'data-timetable-form')
+
+        self.client.force_login(get_user_model().objects.create_user(username='planner'))
+        self.assertContains(self.client.get(home_url), 'data-timetable-form')
+
+        self.client.post(reverse('learning:logout'))
+        self.assertNotContains(self.client.get(home_url), 'data-timetable-form')
+
     def test_signup_hashes_password_signs_in_and_shows_username(self):
         self.assertRedirects(self.signup(), reverse('learning:home'))
         user = get_user_model().objects.get(username='student')

@@ -11,18 +11,20 @@
   const timetable = calendar.querySelector("[data-timetable-form]");
   const entries = calendar.querySelector("[data-timetable-entries]");
   const status = calendar.querySelector("[data-timetable-status]");
-  const dayInput = timetable.elements.namedItem("day");
+  const dayInput = timetable?.elements.namedItem("day");
   const storageKey = "study-hub-timetable";
   let activities = [];
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(saved)) activities = saved.filter((item) =>
-      item && typeof item.activity === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.day) &&
-      /^\d{2}:\d{2}$/.test(item.start) && Number.isInteger(item.duration));
-  } catch {
-    status.textContent = "Your saved timetable could not be loaded.";
+  if (timetable) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved)) activities = saved.filter((item) =>
+        item && typeof item.activity === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.day) &&
+        /^\d{2}:\d{2}$/.test(item.start) && Number.isInteger(item.duration));
+    } catch {
+      status.textContent = "Your saved timetable could not be loaded.";
+    }
+    dayInput.value = localDateKey(month);
   }
-  dayInput.value = localDateKey(month);
   month.setDate(1);
 
   function localDateKey(date) {
@@ -85,8 +87,7 @@
         date.setDate(day);
         const key = localDateKey(date);
         const count = activities.filter((activity) => activity.day === key).length;
-        const number = document.createElement("button");
-        number.type = "button";
+        const number = document.createElement(timetable ? "button" : "time");
         number.className = "home-calendar__day";
         number.textContent = day;
         number.setAttribute("aria-label", count ? `${dateFormat.format(date)}, ${count} scheduled` : dateFormat.format(date));
@@ -95,10 +96,15 @@
           number.classList.add("home-calendar__today");
           number.setAttribute("aria-current", "date");
         }
-        number.addEventListener("click", () => {
-          dayInput.value = key;
-          timetable.elements.namedItem("activity").focus();
-        });
+        if (timetable) {
+          number.type = "button";
+          number.addEventListener("click", () => {
+            dayInput.value = key;
+            timetable.elements.namedItem("activity").focus();
+          });
+        } else {
+          number.dateTime = key;
+        }
         cell.append(number);
       }
     }
@@ -113,7 +119,7 @@
     renderMonth();
   });
 
-  timetable.addEventListener("submit", (event) => {
+  timetable?.addEventListener("submit", (event) => {
     event.preventDefault();
     const activity = timetable.elements.namedItem("activity");
     if (!activity.value.trim()) {
@@ -134,6 +140,6 @@
   });
 
   renderMonth();
-  renderEntries();
+  if (timetable) renderEntries();
   calendar.hidden = false;
 })();

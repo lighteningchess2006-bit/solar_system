@@ -1,7 +1,7 @@
 {% extends 'learning/base.html' %}
 {% load static %}
 {% block extra_styles %}
-  <script src="{% static 'learning/home-calendar.js' %}?v=timetable" defer></script>
+  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-login" defer></script>
 {% endblock %}
 {% block content %}
   <div class="home-hero">
@@ -35,17 +35,21 @@
       </table>
       <section class="home-timetable" aria-labelledby="timetable-heading">
         <h2 id="timetable-heading">Study timetable</h2>
-        <form data-timetable-form>
-          <label class="home-timetable__activity">Activity
-            <input name="activity" maxlength="100" required>
-          </label>
-          <label>Day <input name="day" type="date" min="0001-01-01" max="9999-12-31" required></label>
-          <label>Start time <input name="start" type="time" required></label>
-          <label>Duration (minutes) <input name="duration" type="number" min="1" max="1440" required></label>
-          <button class="button" type="submit">Add to timetable</button>
-        </form>
-        <p role="status" data-timetable-status></p>
-        <ul data-timetable-entries aria-label="Scheduled activities"></ul>
+        {% if user.is_authenticated %}
+          <form data-timetable-form>
+            <label class="home-timetable__activity">Activity
+              <input name="activity" maxlength="100" required>
+            </label>
+            <label>Day <input name="day" type="date" min="0001-01-01" max="9999-12-31" required></label>
+            <label>Start time <input name="start" type="time" required></label>
+            <label>Duration (minutes) <input name="duration" type="number" min="1" max="1440" required></label>
+            <button class="button" type="submit">Add to timetable</button>
+          </form>
+          <p role="status" data-timetable-status></p>
+          <ul data-timetable-entries aria-label="Scheduled activities"></ul>
+        {% else %}
+          <p class="home-timetable__login"><a href="{% url 'learning:login' %}">Log in to add timetable entries</a></p>
+        {% endif %}
       </section>
     </section>
   </div>
