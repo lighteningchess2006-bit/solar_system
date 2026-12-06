@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'explorer/nocturne-player.css' %}">
   <script src="{% static 'explorer/nocturne-player.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'explorer/brain-cursor.css' %}">
-  <script src="{% static 'explorer/brain-cursor.js' %}" defer></script>
+  <script src="{% static 'explorer/brain-cursor.js' %}?v=cursor-picker" defer></script>
   {% block extra_styles %}{% endblock %}
 </head>
 <body class="study-hub">
@@ -22,6 +22,13 @@
     <a class="brand" href="{% url 'learning:home' %}">Study Hub<span>A little curiosity, every day.</span></a>
     <div class="study-header-tools">
       <div class="orbital-theme-picker" data-orbital-theme-picker></div>
+      <label class="orbital-theme-picker__label">
+        Cursor
+        <select class="orbital-theme-picker__select" data-study-cursor disabled>
+          <option value="brain">Brain</option>
+          <option value="standard">Standard</option>
+        </select>
+      </label>
       <div data-nocturne-player></div>
       <nav aria-label="Account">
         {% if user.is_authenticated %}

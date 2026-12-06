@@ -1,6 +1,7 @@
 (() => {
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const root = document.documentElement;
+  const picker = document.querySelector("[data-study-cursor]");
   const layer = document.createElement("div");
   const brain = document.createElement("span");
   const canvas = document.createElement("canvas");
@@ -16,6 +17,7 @@
   let elapsedSinceBurst;
   let pointerX;
   let pointerY;
+  let brainEnabled = true;
 
   layer.className = "brain-cursor";
   layer.setAttribute("aria-hidden", "true");
@@ -97,8 +99,28 @@
     updateParticles();
   }
 
+  if (picker) {
+    const storageKey = "study-hub-cursor";
+    try {
+      brainEnabled = localStorage.getItem(storageKey) !== "standard";
+    } catch {
+      // The current page can still switch cursors when storage is unavailable.
+    }
+    picker.value = brainEnabled ? "brain" : "standard";
+    picker.disabled = false;
+    picker.addEventListener("change", () => {
+      brainEnabled = picker.value === "brain";
+      if (!brainEnabled) hideBrain();
+      try {
+        localStorage.setItem(storageKey, picker.value);
+      } catch {
+        // The selected cursor still applies for the current page.
+      }
+    });
+  }
+
   window.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" ||
+    if (!brainEnabled || event.pointerType !== "mouse" ||
         (!supportsPopover && event.target.closest?.("dialog[open]"))) {
       hideBrain();
       return;
