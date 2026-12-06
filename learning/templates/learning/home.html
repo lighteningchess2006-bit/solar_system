@@ -76,5 +76,11 @@
       <p>Learn how to dribble, pass and shoot, then try a short practice challenge.</p>
       <a class="button" href="{% url 'learning:basketball' %}">Basketball <span aria-hidden="true">&rarr;</span></a>
     </article>
+    <article class="card finance-card">
+      <h2>Finance</h2>
+      <img class="finance-card-image" src="{% static 'learning/finance-illustration.jpg' %}" width="1160" height="580" alt="" loading="lazy" decoding="async">
+      <p>Track your credit card, debit card and Opal spending in one place.</p>
+      <a class="button" href="{% url 'learning:finance' %}">Finance <span aria-hidden="true">&rarr;</span></a>
+    </article>
   </section>
 {% endblock %}

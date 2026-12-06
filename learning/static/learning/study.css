@@ -158,6 +158,7 @@ button.home-calendar__day:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .subjects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
 .card { display: flex; flex-direction: column; padding: 28px; border: 1px solid #cfdaeb; border-radius: 16px; background: #ffffff; }
 .science { background: #e3efff; border-color: #a8c6ee; }
+.finance-card { background: #e1f3ed; border-color: #a9d4c6; }
 .basketball { background: #fff0df; border-color: #efc79e; }
 .basketball-rules { padding-inline-start: 1.25em; line-height: 1.65; }
 .basketball-rules li + li { margin-top: .75em; }
@@ -239,7 +240,7 @@ footer { border-top: 1px solid var(--study-rule); padding: 24px 0; font-size: 13
 }
 .science-layout, .basketball-practice { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(20px, 4vw, 48px); margin: 30px 0; }
 .science-layout .welcome, .basketball-practice .welcome { margin: 0; }
-.science-image { display: block; width: 100%; height: auto; border-radius: 16px; }
+.science-image, .finance-card-image { display: block; width: 100%; height: auto; border-radius: 16px; }
 .basketball-video { min-width: 0; margin: 0; }
 .basketball-video iframe {
   display: block;
