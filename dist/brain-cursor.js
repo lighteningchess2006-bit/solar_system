@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const picker = document.querySelector("[data-study-cursor]");
   const layer = document.createElement("div");
-  const brain = document.createElement("span");
+  const icon = document.createElement("span");
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const supportsPopover = typeof layer.showPopover === "function";
@@ -17,7 +17,7 @@
   let elapsedSinceBurst;
   let pointerX;
   let pointerY;
-  let brainEnabled = true;
+  let cursorStyle = "brain";
   let clickAudio;
   let clickBuffer;
 
@@ -26,10 +26,10 @@
   if (supportsPopover) layer.setAttribute("popover", "manual");
   layer.hidden = true;
 
-  brain.className = "brain-cursor__icon";
-  brain.textContent = "\u{1F9E0}";
+  icon.className = "brain-cursor__icon";
+  icon.textContent = "\u{1F9E0}";
   canvas.className = "brain-cursor__particles";
-  layer.append(canvas, brain);
+  layer.append(canvas, icon);
   document.body.append(layer);
 
   function emitCharacter(characters, color, direction, born) {
@@ -89,7 +89,9 @@
     if (context) {
       context.resetTransform();
       context.clearRect(0, 0, canvas.width, canvas.height);
-      if (!layer.hidden && motion.matches) frameId = requestAnimationFrame(drawParticles);
+      if (!layer.hidden && cursorStyle === "brain" && motion.matches) {
+        frameId = requestAnimationFrame(drawParticles);
+      }
     }
   }
 
@@ -122,7 +124,7 @@
     try {
       clickAudio ??= new AudioContext();
       if (clickAudio.state === "suspended") await clickAudio.resume();
-      if (layer.hidden || clickAudio.state !== "running") return;
+      if (layer.hidden || cursorStyle !== "brain" || clickAudio.state !== "running") return;
       clickBuffer ??= makeKeyClick(clickAudio);
       const source = clickAudio.createBufferSource();
       source.buffer = clickBuffer;
@@ -133,20 +135,31 @@
     }
   }
 
+  function positionIcon() {
+    const hotspot = cursorStyle === "book" ? "-10%, -12%" : "-70%, -95%";
+    icon.style.transform = `translate(${pointerX}px, ${pointerY}px) translate(${hotspot})`;
+  }
+
+  function selectCursor(value) {
+    cursorStyle = value === "book" || value === "standard" ? "book" : "brain";
+    icon.textContent = cursorStyle === "book" ? "\u{1F4D6}" : "\u{1F9E0}";
+    if (!layer.hidden) positionIcon();
+    updateParticles();
+  }
+
   if (picker) {
     const storageKey = "study-hub-cursor";
     try {
-      brainEnabled = localStorage.getItem(storageKey) !== "standard";
+      selectCursor(localStorage.getItem(storageKey));
     } catch {
       // The current page can still switch cursors when storage is unavailable.
     }
-    picker.value = brainEnabled ? "brain" : "standard";
+    picker.value = cursorStyle;
     picker.disabled = false;
     picker.addEventListener("change", () => {
-      brainEnabled = picker.value === "brain";
-      if (!brainEnabled) hideBrain();
+      selectCursor(picker.value);
       try {
-        localStorage.setItem(storageKey, picker.value);
+        localStorage.setItem(storageKey, cursorStyle);
       } catch {
         // The selected cursor still applies for the current page.
       }
@@ -154,7 +167,7 @@
   }
 
   window.addEventListener("pointermove", (event) => {
-    if (!brainEnabled || event.pointerType !== "mouse" ||
+    if (event.pointerType !== "mouse" ||
         (!supportsPopover && event.target.closest?.("dialog[open]"))) {
       hideBrain();
       return;
@@ -162,7 +175,7 @@
 
     pointerX = event.clientX;
     pointerY = event.clientY;
-    brain.style.transform = `translate(${pointerX}px, ${pointerY}px) translate(-70%, -95%)`;
+    positionIcon();
 
     if (layer.hidden) {
       layer.hidden = false;
@@ -177,7 +190,7 @@
     if (event.pointerType !== "mouse") hideBrain();
   }, { passive: true });
   window.addEventListener("click", (event) => {
-    if (!layer.hidden && event.button === 0 && event.detail > 0 &&
+    if (!layer.hidden && cursorStyle === "brain" && event.button === 0 && event.detail > 0 &&
         (!event.pointerType || event.pointerType === "mouse")) {
       void playKeyClick();
     }
