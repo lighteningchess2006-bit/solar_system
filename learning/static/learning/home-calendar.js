@@ -19,7 +19,9 @@
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (Array.isArray(saved)) activities = saved.filter((item) =>
         item && typeof item.activity === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.day) &&
-        /^\d{2}:\d{2}$/.test(item.start) && Number.isInteger(item.duration));
+        /^\d{2}:\d{2}$/.test(item.start) && Number.isInteger(item.duration) &&
+        item.duration >= 1 && item.duration <= 1440 &&
+        Number.isFinite(Date.parse(`${item.day}T${item.start}`)));
     } catch {
       status.textContent = "Your saved timetable could not be loaded.";
     }
@@ -44,12 +46,31 @@
     renderMonth();
   }
 
+  function googleCalendarUrl(entry) {
+    const start = new Date(`${entry.day}T${entry.start}`);
+    const end = new Date(start.getTime() + entry.duration * 60_000);
+    const formatInstant = (date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const url = new URL("https://calendar.google.com/calendar/render");
+    url.searchParams.set("action", "TEMPLATE");
+    url.searchParams.set("text", entry.activity);
+    url.searchParams.set("dates", `${formatInstant(start)}/${formatInstant(end)}`);
+    return url.href;
+  }
+
   function renderEntries() {
     entries.replaceChildren();
     for (const entry of activities) {
       const item = document.createElement("li");
       const description = document.createElement("span");
       description.textContent = `${entry.activity} · ${dateFormat.format(new Date(`${entry.day}T12:00`))} · ${entry.start} · ${entry.duration} min`;
+      const actions = document.createElement("div");
+      actions.className = "home-timetable__actions";
+      const google = document.createElement("a");
+      google.href = googleCalendarUrl(entry);
+      google.target = "_blank";
+      google.rel = "noopener noreferrer";
+      google.textContent = "Add to Google Calendar";
+      google.setAttribute("aria-label", `Add ${description.textContent} to Google Calendar (opens in a new tab)`);
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Remove";
@@ -58,7 +79,8 @@
         save(activities.filter((activity) => activity !== entry), "Activity removed.");
         timetable.elements.namedItem("activity").focus();
       });
-      item.append(description, remove);
+      actions.append(google, remove);
+      item.append(description, actions);
       entries.append(item);
     }
   }
