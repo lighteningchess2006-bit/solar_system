@@ -18,6 +18,8 @@
   let pointerX;
   let pointerY;
   let brainEnabled = true;
+  let clickAudio;
+  let clickBuffer;
 
   layer.className = "brain-cursor";
   layer.setAttribute("aria-hidden", "true");
@@ -99,6 +101,38 @@
     updateParticles();
   }
 
+  function makeKeyClick(audio) {
+    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.035), audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const time = i / audio.sampleRate;
+      const rebound = time - 0.011;
+      const attack = Math.exp(-time * 260);
+      const release = rebound >= 0 ? 0.34 * Math.exp(-rebound * 350) : 0;
+      const noise = 2 * Math.random() - 1;
+      const keyBody = Math.sin(2 * Math.PI * 420 * time) * Math.exp(-time * 160);
+      samples[i] = 0.09 * ((attack + release) * noise + 0.55 * keyBody);
+    }
+    return buffer;
+  }
+
+  async function playKeyClick() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    try {
+      clickAudio ??= new AudioContext();
+      if (clickAudio.state === "suspended") await clickAudio.resume();
+      if (layer.hidden || clickAudio.state !== "running") return;
+      clickBuffer ??= makeKeyClick(clickAudio);
+      const source = clickAudio.createBufferSource();
+      source.buffer = clickBuffer;
+      source.connect(clickAudio.destination);
+      source.start();
+    } catch {
+      // Audio can be blocked by browser or device settings.
+    }
+  }
+
   if (picker) {
     const storageKey = "study-hub-cursor";
     try {
@@ -142,6 +176,12 @@
   window.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse") hideBrain();
   }, { passive: true });
+  window.addEventListener("click", (event) => {
+    if (!layer.hidden && event.button === 0 && event.detail > 0 &&
+        (!event.pointerType || event.pointerType === "mouse")) {
+      void playKeyClick();
+    }
+  }, { capture: true, passive: true });
   window.addEventListener("blur", hideBrain);
   motion.addEventListener("change", updateParticles);
 })();
