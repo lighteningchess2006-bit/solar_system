@@ -103,31 +103,40 @@
     updateParticles();
   }
 
-  function makeClickerSound(audio) {
-    const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * 0.018), audio.sampleRate);
+  function makeIceCrackSound(audio) {
+    const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * 0.105), audio.sampleRate);
     const samples = buffer.getChannelData(0);
+    const fractures = [
+      { time: 0, strength: 1, pitch: 2200 },
+      { time: 0.012, strength: 0.48, pitch: 3300 },
+      { time: 0.027, strength: 0.24, pitch: 4700 },
+      { time: 0.041, strength: 0.12, pitch: 5500 },
+    ];
     let previousNoise = 0;
     for (let i = 0; i < samples.length; i++) {
       const time = i / audio.sampleRate;
       const noise = 2 * Math.random() - 1;
-      const snap = (noise - previousNoise) * Math.exp(-time * 700);
-      const spring = (
-        Math.sin(2 * Math.PI * 1750 * time) + 0.4 * Math.sin(2 * Math.PI * 3500 * time)
-      ) * Math.exp(-time * 440);
-      samples[i] = 0.13 * snap + 0.16 * spring;
+      const grit = noise - previousNoise;
       previousNoise = noise;
+      for (const fracture of fractures) {
+        const age = time - fracture.time;
+        if (age < 0) break;
+        const crack = grit * Math.exp(-age * 500);
+        const ring = Math.sin(2 * Math.PI * fracture.pitch * age) * Math.exp(-age * 190);
+        samples[i] += fracture.strength * (0.16 * crack + 0.09 * ring);
+      }
     }
     return buffer;
   }
 
-  async function playClickerSound() {
+  async function playIceCrackSound() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     try {
       clickAudio ??= new AudioContext();
       if (clickAudio.state === "suspended") await clickAudio.resume();
       if (layer.hidden || cursorStyle !== "brain" || clickAudio.state !== "running") return;
-      clickBuffer ??= makeClickerSound(clickAudio);
+      clickBuffer ??= makeIceCrackSound(clickAudio);
       const source = clickAudio.createBufferSource();
       source.buffer = clickBuffer;
       source.connect(clickAudio.destination);
@@ -194,7 +203,7 @@
   window.addEventListener("click", (event) => {
     if (!layer.hidden && cursorStyle === "brain" && event.button === 0 && event.detail > 0 &&
         (!event.pointerType || event.pointerType === "mouse")) {
-      void playClickerSound();
+      void playIceCrackSound();
     }
   }, { capture: true, passive: true });
   window.addEventListener("blur", hideBrain);
