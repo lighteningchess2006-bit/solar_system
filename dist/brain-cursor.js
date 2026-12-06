@@ -103,29 +103,31 @@
     updateParticles();
   }
 
-  function makeKeyClick(audio) {
-    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.035), audio.sampleRate);
+  function makeClickerSound(audio) {
+    const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * 0.018), audio.sampleRate);
     const samples = buffer.getChannelData(0);
+    let previousNoise = 0;
     for (let i = 0; i < samples.length; i++) {
       const time = i / audio.sampleRate;
-      const rebound = time - 0.011;
-      const attack = Math.exp(-time * 260);
-      const release = rebound >= 0 ? 0.34 * Math.exp(-rebound * 350) : 0;
       const noise = 2 * Math.random() - 1;
-      const keyBody = Math.sin(2 * Math.PI * 420 * time) * Math.exp(-time * 160);
-      samples[i] = 0.09 * ((attack + release) * noise + 0.55 * keyBody);
+      const snap = (noise - previousNoise) * Math.exp(-time * 700);
+      const spring = (
+        Math.sin(2 * Math.PI * 1750 * time) + 0.4 * Math.sin(2 * Math.PI * 3500 * time)
+      ) * Math.exp(-time * 440);
+      samples[i] = 0.13 * snap + 0.16 * spring;
+      previousNoise = noise;
     }
     return buffer;
   }
 
-  async function playKeyClick() {
+  async function playClickerSound() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     try {
       clickAudio ??= new AudioContext();
       if (clickAudio.state === "suspended") await clickAudio.resume();
       if (layer.hidden || cursorStyle !== "brain" || clickAudio.state !== "running") return;
-      clickBuffer ??= makeKeyClick(clickAudio);
+      clickBuffer ??= makeClickerSound(clickAudio);
       const source = clickAudio.createBufferSource();
       source.buffer = clickBuffer;
       source.connect(clickAudio.destination);
@@ -192,7 +194,7 @@
   window.addEventListener("click", (event) => {
     if (!layer.hidden && cursorStyle === "brain" && event.button === 0 && event.detail > 0 &&
         (!event.pointerType || event.pointerType === "mouse")) {
-      void playKeyClick();
+      void playClickerSound();
     }
   }, { capture: true, passive: true });
   window.addEventListener("blur", hideBrain);
