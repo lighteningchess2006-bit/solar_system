@@ -184,6 +184,59 @@ footer { border-top: 1px solid var(--study-rule); padding: 24px 0; font-size: 13
 .back { display: inline-block; margin-bottom: 28px; }
 .welcome { max-width: 680px; margin: 30px 0; padding: 28px; border-radius: 16px; background: #e3efff; }
 .welcome h2 { margin-top: 0; }
+.finance-summary, .finance-forms {
+  display: grid;
+  gap: 16px;
+  margin-block: 20px 32px;
+}
+.finance-summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.finance-summary .welcome { margin: 0; padding: 16px; }
+.finance-summary h3 { margin: 0 0 12px; }
+.finance-summary dl { margin: 0; }
+.finance-summary dl div, .finance-transaction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.finance-summary dl div { justify-content: space-between; }
+.finance-summary dd { margin: 0; font-weight: 650; }
+.finance-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.finance-forms .auth-form { max-width: none; }
+.finance-forms select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #4c6382;
+  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+.finance-transactions { max-width: none; padding: 0; border: 1px solid #cfdaeb; background: #fff; list-style: none; }
+.finance-transactions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.finance-transactions li + li { border-top: 1px solid #cfdaeb; }
+.finance-transactions p { margin: 3px 0 0; color: var(--study-muted); font-size: .875rem; }
+.finance-remove {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.finance-pagination { justify-content: flex-start; }
+@media (max-width: 600px) {
+  .finance-forms, .finance-transactions li { grid-template-columns: 1fr; }
+}
 .science-layout, .basketball-practice { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(20px, 4vw, 48px); margin: 30px 0; }
 .science-layout .welcome, .basketball-practice .welcome { margin: 0; }
 .science-image { display: block; width: 100%; height: auto; border-radius: 16px; }

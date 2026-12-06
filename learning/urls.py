@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
-from . import views
+from . import finance_views, views
 
 app_name = 'learning'
 
@@ -15,4 +15,6 @@ urlpatterns = [
     path('math/', views.math, name='math'),
     path('basketball/', views.basketball, name='basketball'),
     path('basketball/quiz/', views.basketball_quiz, name='basketball_quiz'),
+    path('finance/', finance_views.finance, name='finance'),
+    path('finance/remove/<int:pk>/', finance_views.remove_expense, name='finance_remove'),
 ]

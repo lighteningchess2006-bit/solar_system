@@ -1,0 +1,97 @@
+{% extends 'learning/base.html' %}
+{% block title %}Finance | Study Hub{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
+  <h1>Finance</h1>
+  <p class="intro">Track spending from your credit card, debit card, and Opal card. Add expenses yourself or import rows from a statement.</p>
+
+  {% if messages %}
+    <div role="status">
+      {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <section aria-labelledby="spending-summary">
+    <h2 id="spending-summary">Recorded spending</h2>
+    <div class="finance-summary">
+      <section class="welcome">
+        <h3>All sources</h3>
+        <dl>
+          <div><dt>Spent</dt><dd>AUD {{ overall.spent|floatformat:2 }}</dd></div>
+          <div><dt>Refunds</dt><dd>AUD {{ overall.refunds|floatformat:2 }}</dd></div>
+          <div><dt>Net spending</dt><dd>AUD {{ overall.net|floatformat:2 }}</dd></div>
+        </dl>
+      </section>
+      {% for source in totals %}
+        <section class="welcome">
+          <h3>{{ source.label }}</h3>
+          <dl>
+            <div><dt>Spent</dt><dd>AUD {{ source.spent|floatformat:2 }}</dd></div>
+            <div><dt>Refunds</dt><dd>AUD {{ source.refunds|floatformat:2 }}</dd></div>
+            <div><dt>Net spending</dt><dd>AUD {{ source.net|floatformat:2 }}</dd></div>
+          </dl>
+        </section>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="finance-forms">
+    <section class="account-panel" aria-labelledby="add-expense">
+      <h2 id="add-expense">Add an expense</h2>
+      <form class="auth-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        {% include 'learning/account_fields.html' with form=manual_form %}
+        <button class="button" type="submit">Save expense</button>
+      </form>
+    </section>
+
+    <section class="account-panel" aria-labelledby="import-expenses">
+      <h2 id="import-expenses">Import expenses</h2>
+      <p>Use a CSV with <code>date,description,amount</code> and an optional <code>category</code> column. Dates can be YYYY-MM-DD or DD/MM/YYYY. Enter positive amounts for purchases or fares and negative amounts for refunds.</p>
+      <p>Leave transfers and Opal top-ups out of the import if you already record the fares. Keep card numbers and account details out of the file.</p>
+      <p><a href="https://transportnsw.info/tickets-fares/opal/manage-your-card/opal-card-balance-activity">Find your Opal activity on Transport for NSW</a>.</p>
+      <form class="auth-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="import">
+        {% include 'learning/account_fields.html' with form=import_form %}
+        <button class="button" type="submit">Import CSV</button>
+      </form>
+    </section>
+  </div>
+
+  <section id="transactions" aria-labelledby="transactions-heading">
+    <h2 id="transactions-heading">Transactions</h2>
+    {% if transactions %}
+      <ul class="welcome finance-transactions">
+        {% for entry in transactions %}
+          <li>
+            <div>
+              <strong>{{ entry.description }}</strong>
+              <p>
+                <time datetime="{{ entry.date|date:'Y-m-d' }}">{{ entry.date|date:'j M Y' }}</time>
+                &middot; {{ entry.get_source_display }}{% if entry.category %} &middot; {{ entry.category }}{% endif %}
+              </p>
+            </div>
+            <div class="finance-transaction-actions">
+              <strong>AUD {{ entry.amount|floatformat:2 }}</strong>
+              <form method="post" action="{% url 'learning:finance_remove' entry.pk %}">
+                {% csrf_token %}
+                <button class="finance-remove" type="submit" aria-label="Remove {{ entry.description }}">Remove</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if page_obj.has_other_pages %}
+        <nav class="finance-pagination" aria-label="Transaction pages">
+          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}#transactions">Previous</a>{% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}#transactions">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="intro">Saved and imported transactions will appear here.</p>
+    {% endif %}
+  </section>
+{% endblock %}

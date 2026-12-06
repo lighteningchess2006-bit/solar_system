@@ -47,3 +47,26 @@ class LoginPIN(models.Model):
         pin.locked_until = now + cls.LOCK_DURATION if pin.failed_attempts >= cls.MAX_FAILURES else None
         pin.save(update_fields=['failed_attempts', 'locked_until'])
         return 'locked' if pin.locked_until else 'invalid'
+
+
+class FinanceExpense(models.Model):
+    class Source(models.TextChoices):
+        CREDIT = 'credit', 'Credit card'
+        DEBIT = 'debit', 'Debit card'
+        OPAL = 'opal', 'Opal card'
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    source = models.CharField(max_length=6, choices=Source.choices)
+    date = models.DateField()
+    description = models.CharField(max_length=160)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    category = models.CharField(max_length=60, blank=True)
+    import_key = models.CharField(max_length=72, null=True, editable=False)
+
+    class Meta:
+        ordering = ['-date', '-pk']
+        indexes = [models.Index(fields=['user', '-date', '-id'], name='finance_user_date_idx')]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(amount=0), name='finance_amount_nonzero'),
+            models.UniqueConstraint(fields=['user', 'source', 'import_key'], name='finance_import_row_unique'),
+        ]
