@@ -3,7 +3,7 @@
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Finance</h1>
-  <p class="intro">Track cash and spending from your credit card, debit card, and Opal card.</p>
+  <p class="intro">Track your income, cash, and card spending.</p>
 
   {% if messages %}
     <div role="status">
@@ -57,16 +57,19 @@
       </form>
     </section>
 
-    <section class="account-panel" aria-labelledby="import-expenses">
-      <h2 id="import-expenses">Import expenses</h2>
-      <p>Use a CSV with <code>date,description,amount</code> and an optional <code>category</code> column. Dates can be YYYY-MM-DD or DD/MM/YYYY. Enter positive amounts for purchases or fares and negative amounts for refunds.</p>
-      <p>Leave transfers and Opal top-ups out of the import if you already record the fares. Keep card numbers and account details out of the file.</p>
-      <p><a href="https://transportnsw.info/tickets-fares/opal/manage-your-card/opal-card-balance-activity">Find your Opal activity on Transport for NSW</a>.</p>
-      <form class="auth-form" method="post" enctype="multipart/form-data">
+    <section class="account-panel finance-results" aria-labelledby="income-heading">
+      <h2 id="income-heading">Income, profit and loss</h2>
+      <p>Compare your total income with all recorded spending, including cash spending and refunds.</p>
+      <dl>
+        <div><dt>Income</dt><dd>AUD {{ income|floatformat:2 }}</dd></div>
+        <div><dt>Profit</dt><dd>AUD {{ profit|floatformat:2 }}</dd></div>
+        <div><dt>Loss</dt><dd>AUD {{ loss|floatformat:2 }}</dd></div>
+      </dl>
+      <form class="auth-form" method="post">
         {% csrf_token %}
-        <input type="hidden" name="action" value="import">
-        {% include 'learning/account_fields.html' with form=import_form %}
-        <button class="button" type="submit">Import CSV</button>
+        <input type="hidden" name="action" value="income">
+        {% include 'learning/account_fields.html' with form=income_form %}
+        <button class="button" type="submit">Save income</button>
       </form>
     </section>
   </div>
@@ -102,7 +105,7 @@
         </nav>
       {% endif %}
     {% else %}
-      <p class="intro">Saved and imported transactions will appear here.</p>
+      <p class="intro">Saved transactions will appear here.</p>
     {% endif %}
   </section>
 {% endblock %}

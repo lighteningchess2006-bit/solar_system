@@ -202,14 +202,16 @@ footer { border-top: 1px solid var(--study-rule); padding: 24px 0; font-size: 13
 .finance-summary .welcome { margin: 0; padding: 16px; }
 .finance-summary h3 { margin: 0 0 12px; }
 .finance-summary dl { margin: 0; }
-.finance-summary dl div, .finance-transaction-actions {
+:is(.finance-summary, .finance-results) dl div, .finance-transaction-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
 }
-.finance-summary dl div { justify-content: space-between; }
-.finance-summary dd { margin: 0; font-weight: 650; }
+:is(.finance-summary, .finance-results) dl div { justify-content: space-between; }
+:is(.finance-summary, .finance-results) dd { margin: 0; font-weight: 650; }
+.finance-results dl { padding: 12px 0; border-block: 1px solid var(--study-rule); }
+.finance-results dl div + div { margin-top: .5rem; }
 .finance-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .finance-forms .auth-form { max-width: none; }
 .finance-forms select {

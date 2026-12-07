@@ -1,8 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from .models import FinanceExpense
@@ -14,13 +13,6 @@ class FinanceTests(TestCase):
         self.alex = users.create_user(username='alex')
         self.tay = users.create_user(username='tay')
         self.url = reverse('learning:finance')
-
-    def post_csv(self, client, body, source='opal'):
-        return client.post(self.url, {
-            'action': 'import',
-            'source': source,
-            'file': SimpleUploadedFile('transactions.csv', body, content_type='text/csv'),
-        })
 
     def test_finance_requires_authentication(self):
         self.assertRedirects(self.client.get(self.url), reverse('learning:login') + '?next=' + self.url)
@@ -77,23 +69,50 @@ class FinanceTests(TestCase):
         self.assertEqual(dashboard.context['cash_form']['on_hand'].value(), 0)
         self.assertEqual(dashboard.context['overall']['spent'], Decimal('0.00'))
 
-    def test_csv_import_is_atomic_and_repeat_upload_does_not_duplicate_rows(self):
+    def test_income_updates_profit_and_loss_from_net_spending(self):
         self.client.force_login(self.alex)
-        valid = b'date,description,amount,category\n05/12/2026,Opal fare,2.50,Transport\n'
-        invalid = valid + b'not-a-date,Invalid date,3.50,Transport\n'
-        self.assertEqual(self.post_csv(self.client, invalid).status_code, 200)
-        self.assertFalse(FinanceExpense.objects.exists())
+        FinanceExpense.objects.create(
+            user=self.alex, source='opal', date='2026-12-05',
+            description='Previously imported fare', amount=Decimal('12.75'), import_key='existing:1',
+        )
+        FinanceExpense.objects.create(
+            user=self.alex, source='opal', date='2026-12-05',
+            description='Partial refund', amount=Decimal('-2.50'),
+        )
+        self.assertRedirects(self.client.post(self.url, {
+            'action': 'cash', 'on_hand': '41.75', 'spent': '8.25',
+        }), self.url)
 
-        repeated_fares = valid + b'05/12/2026,Opal fare,2.50,Transport\n'
-        for _ in range(2):
-            self.assertRedirects(self.post_csv(self.client, repeated_fares), self.url, fetch_redirect_response=False)
-        self.assertEqual(FinanceExpense.objects.filter(user=self.alex, source='opal').count(), 2)
-        self.assertEqual(self.client.get(self.url).context['overall']['spent'], Decimal('5.00'))
+        for amount, profit, loss in (
+            ('25.00', '6.50', '0.00'),
+            ('15.00', '0.00', '3.50'),
+            ('0.00', '0.00', '18.50'),
+        ):
+            with self.subTest(amount=amount):
+                self.assertRedirects(self.client.post(self.url, {
+                    'action': 'income', 'amount': amount,
+                }), self.url)
+                dashboard = self.client.get(self.url)
+                self.assertEqual(dashboard.context['income_form']['amount'].value(), Decimal(amount))
+                self.assertEqual(dashboard.context['profit'], Decimal(profit))
+                self.assertEqual(dashboard.context['loss'], Decimal(loss))
+                self.assertContains(dashboard, 'Previously imported fare')
+                self.assertNotContains(dashboard, 'Import CSV')
 
-        other_client = Client()
-        other_client.force_login(self.tay)
-        self.assertRedirects(self.post_csv(other_client, repeated_fares), self.url, fetch_redirect_response=False)
-        self.assertEqual(FinanceExpense.objects.filter(user=self.tay).count(), 2)
+    def test_income_is_private_and_rejects_negative_amounts(self):
+        self.client.force_login(self.alex)
+        self.assertRedirects(self.client.post(self.url, {'action': 'income', 'amount': '25.00'}), self.url)
+
+        invalid = self.client.post(self.url, {'action': 'income', 'amount': '-1'})
+        self.assertIn('amount', invalid.context['income_form'].errors)
+        self.assertEqual(invalid.context['profit'], Decimal('25.00'))
+        self.assertEqual(self.client.get(self.url).context['profit'], Decimal('25.00'))
+
+        self.client.force_login(self.tay)
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['income_form']['amount'].value(), Decimal('0.00'))
+        self.assertEqual(dashboard.context['profit'], Decimal('0.00'))
+        self.assertEqual(dashboard.context['loss'], Decimal('0.00'))
 
     def test_removal_is_owner_only_and_requires_post(self):
         expense = FinanceExpense.objects.create(
