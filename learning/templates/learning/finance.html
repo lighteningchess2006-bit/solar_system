@@ -1,5 +1,9 @@
 {% extends 'learning/base.html' %}
+{% load static %}
 {% block title %}Finance | Study Hub{% endblock %}
+{% block extra_styles %}
+  <script src="{% static 'learning/finance-income.js' %}" defer></script>
+{% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Finance</h1>
@@ -59,18 +63,19 @@
 
     <section class="account-panel finance-results" aria-labelledby="income-heading">
       <h2 id="income-heading">Income, profit and loss</h2>
-      <p>Compare your total income with all recorded spending, including cash spending and refunds.</p>
+      <p>Choose which amount to edit. Automatic profit and loss use your income and net spending.</p>
       <dl>
         <div><dt>Income</dt><dd>AUD {{ income|floatformat:2 }}</dd></div>
-        <div><dt>Profit</dt><dd>AUD {{ profit|floatformat:2 }}</dd></div>
-        <div><dt>Loss</dt><dd>AUD {{ loss|floatformat:2 }}</dd></div>
+        <div><dt>Profit{% if income_values.profit_override != None %} <small>(manual)</small>{% endif %}</dt><dd>AUD {{ profit|floatformat:2 }}</dd></div>
+        <div><dt>Loss{% if income_values.loss_override != None %} <small>(manual)</small>{% endif %}</dt><dd>AUD {{ loss|floatformat:2 }}</dd></div>
       </dl>
-      <form class="auth-form" method="post">
+      <form class="auth-form" method="post" data-income-form>
         {% csrf_token %}
         <input type="hidden" name="action" value="income">
         {% include 'learning/account_fields.html' with form=income_form %}
-        <button class="button" type="submit">Save income</button>
+        <button class="button" type="submit">Save amount</button>
       </form>
+      {{ income_values|json_script:"income-values" }}
     </section>
   </div>
 

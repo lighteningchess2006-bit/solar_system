@@ -69,6 +69,14 @@ class FinanceIncome(models.Model):
         max_digits=10, decimal_places=2, default=Decimal('0'),
         validators=[MinValueValidator(Decimal('0'))],
     )
+    profit_override = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
+    loss_override = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
 
 
 class FinanceExpense(models.Model):

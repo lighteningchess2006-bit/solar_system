@@ -1,8 +1,9 @@
 import re
+from decimal import Decimal
 
 from django import forms
 
-from .models import FinanceCash, FinanceExpense, FinanceIncome
+from .models import FinanceCash, FinanceExpense
 
 
 CARD_NUMBER = re.compile(r'[0-9](?:[\s-]*[0-9]){12,}')
@@ -24,12 +25,26 @@ class CashForm(forms.ModelForm):
         }
 
 
-class IncomeForm(forms.ModelForm):
-    class Meta:
-        model = FinanceIncome
-        fields = ('amount',)
-        labels = {'amount': 'Total income (AUD)'}
-        widgets = {'amount': forms.NumberInput(attrs={'min': 0})}
+class IncomeForm(forms.Form):
+    METRICS = (
+        ('amount', 'Income'),
+        ('profit_override', 'Profit'),
+        ('loss_override', 'Loss'),
+    )
+    metric = forms.ChoiceField(choices=METRICS, label='Edit', required=False)
+    amount = forms.DecimalField(
+        max_digits=10, decimal_places=2, min_value=Decimal('0'), required=False,
+        label='Amount (AUD)', help_text='Leave Profit or Loss blank to use its calculated amount.',
+    )
+
+    def clean_metric(self):
+        return self.cleaned_data['metric'] or 'amount'
+
+    def clean(self):
+        data = super().clean()
+        if data.get('metric') == 'amount' and 'amount' in data and data['amount'] is None:
+            self.add_error('amount', 'Enter your total income.')
+        return data
 
 
 class ExpenseForm(forms.Form):

@@ -114,6 +114,40 @@ class FinanceTests(TestCase):
         self.assertEqual(dashboard.context['profit'], Decimal('0.00'))
         self.assertEqual(dashboard.context['loss'], Decimal('0.00'))
 
+    def test_manual_profit_and_loss_save_independently_and_allow_calculated_values(self):
+        self.client.force_login(self.alex)
+        FinanceExpense.objects.create(
+            user=self.alex, source='debit', date='2026-12-05',
+            description='Bookstore', amount=Decimal('18.50'),
+        )
+        self.assertRedirects(self.client.post(self.url, {'action': 'income', 'amount': '25.00'}), self.url)
+
+        for metric, amount, profit, loss in (
+            ('profit_override', '12.34', '12.34', '0.00'),
+            ('loss_override', '5.67', '12.34', '5.67'),
+            ('profit_override', '', '6.50', '5.67'),
+        ):
+            with self.subTest(metric=metric, amount=amount):
+                response = self.client.post(self.url, {'action': 'income', 'metric': metric, 'amount': amount})
+                self.assertRedirects(response, f'{self.url}?edit={metric}#income-heading')
+                dashboard = self.client.get(self.url)
+                self.assertEqual(dashboard.context['profit'], Decimal(profit))
+                self.assertEqual(dashboard.context['loss'], Decimal(loss))
+
+        invalid = self.client.post(self.url, {'action': 'income', 'metric': 'loss_override', 'amount': '-1'})
+        self.assertEqual(invalid.status_code, 200)
+        self.assertEqual(invalid.context['loss'], Decimal('5.67'))
+        self.assertEqual(self.client.get(self.url).context['loss'], Decimal('5.67'))
+
+        self.assertRedirects(self.client.post(self.url, {'action': 'income', 'amount': '15.00'}), self.url)
+        for amount, loss in (('0.00', '0.00'), ('', '3.50')):
+            with self.subTest(amount=amount):
+                response = self.client.post(self.url, {
+                    'action': 'income', 'metric': 'loss_override', 'amount': amount,
+                })
+                self.assertRedirects(response, f'{self.url}?edit=loss_override#income-heading')
+                self.assertEqual(self.client.get(self.url).context['loss'], Decimal(loss))
+
     def test_removal_is_owner_only_and_requires_post(self):
         expense = FinanceExpense.objects.create(
             user=self.alex, source='credit', date='2026-12-05',
