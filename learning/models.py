@@ -1,7 +1,9 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.utils import timezone
 
@@ -47,6 +49,18 @@ class LoginPIN(models.Model):
         pin.locked_until = now + cls.LOCK_DURATION if pin.failed_attempts >= cls.MAX_FAILURES else None
         pin.save(update_fields=['failed_attempts', 'locked_until'])
         return 'locked' if pin.locked_until else 'invalid'
+
+
+class FinanceCash(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    on_hand = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
+    spent = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
 
 
 class FinanceExpense(models.Model):

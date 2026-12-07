@@ -3,13 +3,24 @@
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Finance</h1>
-  <p class="intro">Track spending from your credit card, debit card, and Opal card. Add expenses yourself or import rows from a statement.</p>
+  <p class="intro">Track cash and spending from your credit card, debit card, and Opal card.</p>
 
   {% if messages %}
     <div role="status">
       {% for message in messages %}<p>{{ message }}</p>{% endfor %}
     </div>
   {% endif %}
+
+  <section class="account-panel" aria-labelledby="cash-heading">
+    <h2 id="cash-heading">Cash</h2>
+    <p>Enter how much cash you have now and the total you’ve spent in cash. Cash spent counts toward recorded spending.</p>
+    <form class="auth-form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="cash">
+      {% include 'learning/account_fields.html' with form=cash_form %}
+      <button class="button" type="submit">Save cash amounts</button>
+    </form>
+  </section>
 
   <section aria-labelledby="spending-summary">
     <h2 id="spending-summary">Recorded spending</h2>

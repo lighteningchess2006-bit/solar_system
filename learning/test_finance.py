@@ -55,6 +55,28 @@ class FinanceTests(TestCase):
         debit = next(total for total in dashboard.context['totals'] if total['label'] == 'Debit card')
         self.assertEqual(debit['net'], Decimal('26.90'))
 
+    def test_cash_amounts_are_editable_and_private(self):
+        self.client.force_login(self.alex)
+        for on_hand, spent in (('40.50', '12.75'), ('25.00', '20.25')):
+            response = self.client.post(self.url, {
+                'action': 'cash', 'on_hand': on_hand, 'spent': spent,
+            })
+            self.assertRedirects(response, self.url)
+
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['cash_form']['on_hand'].value(), Decimal('25.00'))
+        self.assertEqual(dashboard.context['overall']['spent'], Decimal('20.25'))
+
+        invalid = self.client.post(self.url, {'action': 'cash', 'on_hand': '-1', 'spent': '50'})
+        self.assertIn('on_hand', invalid.context['cash_form'].errors)
+        self.assertEqual(invalid.context['overall']['spent'], Decimal('20.25'))
+        self.assertEqual(self.client.get(self.url).context['overall']['spent'], Decimal('20.25'))
+
+        self.client.force_login(self.tay)
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['cash_form']['on_hand'].value(), 0)
+        self.assertEqual(dashboard.context['overall']['spent'], Decimal('0.00'))
+
     def test_csv_import_is_atomic_and_repeat_upload_does_not_duplicate_rows(self):
         self.client.force_login(self.alex)
         valid = b'date,description,amount,category\n05/12/2026,Opal fare,2.50,Transport\n'

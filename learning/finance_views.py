@@ -12,8 +12,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .finance_forms import ExpenseForm, ExpenseImportForm
-from .models import FinanceExpense
+from .finance_forms import CashForm, ExpenseForm, ExpenseImportForm
+from .models import FinanceCash, FinanceExpense
 
 
 CENT = Decimal('0.01')
@@ -49,6 +49,9 @@ def _import_expenses(user, source, fingerprint, rows):
 @sensitive_variables()
 def finance(request):
     action = request.POST.get('action') if request.method == 'POST' else None
+    cash = FinanceCash.objects.filter(user=request.user).first() or FinanceCash()
+    saved_cash_spent = cash.spent
+    cash_form = CashForm(request.POST if action == 'cash' else None, instance=cash)
     manual_form = ExpenseForm(
         request.POST if action == 'add' else None, initial={'date': timezone.localdate()},
     )
@@ -58,6 +61,10 @@ def finance(request):
         auto_id='id_import_%s',
     )
 
+    if cash_form.is_valid():
+        FinanceCash.objects.update_or_create(user=request.user, defaults=cash_form.cleaned_data)
+        messages.success(request, 'Cash amounts saved.')
+        return redirect('learning:finance')
     if manual_form.is_valid():
         FinanceExpense.objects.create(user=request.user, **manual_form.cleaned_data)
         messages.success(request, 'Transaction added.')
@@ -92,11 +99,12 @@ def finance(request):
         for value, label in FinanceExpense.Source.choices
     ]
     overall = _summary(
-        sum((total['spent'] for total in totals), zero),
+        sum((total['spent'] for total in totals), saved_cash_spent),
         -sum((total['refunds'] for total in totals), zero),
     )
     page = Paginator(transactions, 25).get_page(request.GET.get('page'))
     return render(request, 'learning/finance.html', {
+        'cash_form': cash_form,
         'manual_form': manual_form,
         'import_form': import_form,
         'transactions': page.object_list,

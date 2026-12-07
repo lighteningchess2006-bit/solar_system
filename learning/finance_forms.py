@@ -5,7 +5,7 @@ import re
 
 from django import forms
 
-from .models import FinanceExpense
+from .models import FinanceCash, FinanceExpense
 
 
 MAX_CSV_BYTES = 256 * 1024
@@ -17,6 +17,17 @@ CARD_NUMBER = re.compile(r'[0-9](?:[\s-]*[0-9]){12,}')
 def reject_card_number(value):
     if CARD_NUMBER.search(value):
         raise forms.ValidationError('Remove the card number and enter only transaction details.')
+
+
+class CashForm(forms.ModelForm):
+    class Meta:
+        model = FinanceCash
+        fields = ('on_hand', 'spent')
+        labels = {'on_hand': 'Cash on hand (AUD)', 'spent': 'Cash spent (AUD)'}
+        widgets = {
+            'on_hand': forms.NumberInput(attrs={'min': 0}),
+            'spent': forms.NumberInput(attrs={'min': 0}),
+        }
 
 
 class ExpenseFields(forms.Form):
