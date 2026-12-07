@@ -198,7 +198,11 @@
 
   root.addEventListener("pointerleave", hideBrain);
   window.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "mouse") hideBrain();
+    if (event.pointerType !== "mouse") {
+      hideBrain();
+    } else if (event.button === 2 && !layer.hidden && cursorStyle === "brain") {
+      void playIceCrackSound();
+    }
   }, { passive: true });
   window.addEventListener("click", (event) => {
     if (!layer.hidden && cursorStyle === "brain" && event.button === 0 && event.detail > 0 &&
