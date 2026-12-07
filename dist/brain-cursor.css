@@ -34,6 +34,20 @@
   height: 100%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .brain-cursor__book {
+    display: block;
+    transform-origin: left top;
+    animation: book-flutter 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes book-flutter {
+  0%, 65%, 100% { transform: none; }
+  78% { transform: rotate(-9deg) scaleX(.82); }
+  89% { transform: rotate(4deg); }
+}
+
 :root.brain-cursor-active,
 :root.brain-cursor-active * {
   cursor: none !important;

@@ -4,6 +4,7 @@
   const picker = document.querySelector("[data-study-cursor]");
   const layer = document.createElement("div");
   const icon = document.createElement("span");
+  const glyph = document.createElement("span");
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   const supportsPopover = typeof layer.showPopover === "function";
@@ -27,7 +28,8 @@
   layer.hidden = true;
 
   icon.className = "brain-cursor__icon";
-  icon.textContent = "\u{1F9E0}";
+  glyph.textContent = "\u{1F9E0}";
+  icon.append(glyph);
   canvas.className = "brain-cursor__particles";
   layer.append(canvas, icon);
   document.body.append(layer);
@@ -135,7 +137,7 @@
     try {
       clickAudio ??= new AudioContext();
       if (clickAudio.state === "suspended") await clickAudio.resume();
-      if (layer.hidden || cursorStyle !== "brain" || clickAudio.state !== "running") return;
+      if (layer.hidden || clickAudio.state !== "running") return;
       clickBuffer ??= makeIceCrackSound(clickAudio);
       const source = clickAudio.createBufferSource();
       source.buffer = clickBuffer;
@@ -153,7 +155,8 @@
 
   function selectCursor(value) {
     cursorStyle = value === "book" || value === "standard" ? "book" : "brain";
-    icon.textContent = cursorStyle === "book" ? "\u{1F4D6}" : "\u{1F9E0}";
+    glyph.textContent = cursorStyle === "book" ? "\u{1F4D6}" : "\u{1F9E0}";
+    glyph.classList.toggle("brain-cursor__book", cursorStyle === "book");
     if (!layer.hidden) positionIcon();
     updateParticles();
   }
@@ -200,12 +203,12 @@
   window.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse") {
       hideBrain();
-    } else if (event.button === 2 && !layer.hidden && cursorStyle === "brain") {
+    } else if (event.button === 2 && !layer.hidden) {
       void playIceCrackSound();
     }
   }, { passive: true });
   window.addEventListener("click", (event) => {
-    if (!layer.hidden && cursorStyle === "brain" && event.button === 0 && event.detail > 0 &&
+    if (!layer.hidden && event.button === 0 && event.detail > 0 &&
         (!event.pointerType || event.pointerType === "mouse")) {
       void playIceCrackSound();
     }
