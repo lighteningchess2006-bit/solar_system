@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'learning/study.css' %}">
+  <link rel="stylesheet" href="{% static 'learning/study.css' %}?v=math-font">
   <link rel="stylesheet" href="{% static 'explorer/orbital-themes.css' %}">
   <script src="{% static 'explorer/orbital-themes.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'explorer/nocturne-player.css' %}">
@@ -44,7 +44,7 @@
       </nav>
     </div>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main{% block main_attributes %}{% endblock %}>{% block content %}{% endblock %}</main>
   <footer>Your space to learn, explore and ask questions.</footer>
 </body>
 </html>
