@@ -148,6 +148,68 @@ class FinanceTests(TestCase):
                 self.assertRedirects(response, f'{self.url}?edit=loss_override#income-heading')
                 self.assertEqual(self.client.get(self.url).context['loss'], Decimal(loss))
 
+    def test_debts_can_be_added_edited_and_removed(self):
+        self.client.force_login(self.alex)
+        debts_url = f'{self.url}#debts-heading'
+        for name, amount in (('Bike loan', '24.50'), ('School supplies', '11.75')):
+            response = self.client.post(self.url, {'action': 'save_debt', 'name': name, 'amount': amount})
+            self.assertRedirects(response, debts_url)
+
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['debt_total'], Decimal('36.25'))
+        self.assertContains(dashboard, 'Bike loan')
+        debt = next(debt for debt in dashboard.context['debts'] if debt.name == 'Bike loan')
+
+        editor = self.client.get(self.url, {'edit_debt': debt.pk})
+        self.assertEqual(editor.context['debt_form']['name'].value(), 'Bike loan')
+        self.assertEqual(editor.context['debt_form']['amount'].value(), Decimal('24.50'))
+        response = self.client.post(self.url, {
+            'action': 'save_debt', 'debt_id': debt.pk, 'name': 'Bike repair', 'amount': '20.00',
+        })
+        self.assertRedirects(response, debts_url)
+
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['debt_total'], Decimal('31.75'))
+        self.assertContains(dashboard, 'Bike repair')
+        self.assertNotContains(dashboard, 'Bike loan')
+
+        response = self.client.post(self.url, {'action': 'remove_debt', 'debt_id': debt.pk})
+        self.assertRedirects(response, debts_url)
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['debt_total'], Decimal('11.75'))
+        self.assertNotContains(dashboard, 'Bike repair')
+
+    def test_debts_are_private_and_require_positive_amounts(self):
+        self.client.force_login(self.alex)
+        response = self.client.post(self.url, {'action': 'save_debt', 'name': 'Private debt', 'amount': '5.50'})
+        self.assertRedirects(response, f'{self.url}#debts-heading')
+        debt = next(iter(self.client.get(self.url).context['debts']))
+
+        for amount in ('0', '-1'):
+            with self.subTest(amount=amount):
+                invalid = self.client.post(self.url, {
+                    'action': 'save_debt', 'debt_id': debt.pk, 'name': debt.name, 'amount': amount,
+                })
+                self.assertIn('amount', invalid.context['debt_form'].errors)
+                self.assertEqual(invalid.context['debt_total'], Decimal('5.50'))
+
+        self.client.force_login(self.tay)
+        dashboard = self.client.get(self.url)
+        self.assertEqual(dashboard.context['debt_total'], Decimal('0.00'))
+        self.assertNotContains(dashboard, 'Private debt')
+        self.assertEqual(self.client.get(self.url, {'edit_debt': debt.pk}).status_code, 404)
+        self.assertEqual(self.client.post(self.url, {
+            'action': 'save_debt', 'debt_id': debt.pk, 'name': 'Renamed debt', 'amount': '1.00',
+        }).status_code, 404)
+        self.assertEqual(self.client.post(self.url, {
+            'action': 'remove_debt', 'debt_id': debt.pk,
+        }).status_code, 404)
+
+        self.client.force_login(self.alex)
+        dashboard = self.client.get(self.url)
+        self.assertContains(dashboard, 'Private debt')
+        self.assertEqual(dashboard.context['debt_total'], Decimal('5.50'))
+
     def test_removal_is_owner_only_and_requires_post(self):
         expense = FinanceExpense.objects.create(
             user=self.alex, source='credit', date='2026-12-05',

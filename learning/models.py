@@ -79,6 +79,21 @@ class FinanceIncome(models.Model):
     )
 
 
+class FinanceDebt(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    amount = models.DecimalField(
+        max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+
+    class Meta:
+        ordering = ['name', 'pk']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='finance_debt_positive'),
+        ]
+
+
 class FinanceExpense(models.Model):
     class Source(models.TextChoices):
         CREDIT = 'credit', 'Credit card'

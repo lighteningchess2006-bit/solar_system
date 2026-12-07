@@ -79,6 +79,40 @@
     </section>
   </div>
 
+  <section class="account-panel finance-results" aria-labelledby="debts-heading">
+    <h2 id="debts-heading">Money you owe</h2>
+    <dl>
+      <div><dt>Total owed</dt><dd>AUD {{ debt_total|floatformat:2 }}</dd></div>
+    </dl>
+    <form class="auth-form" method="post" action="{% url 'learning:finance' %}#debts-heading">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_debt">
+      {% if edited_debt %}<input type="hidden" name="debt_id" value="{{ edited_debt.pk }}">{% endif %}
+      {% include 'learning/account_fields.html' with form=debt_form %}
+      <button class="button" type="submit">{% if edited_debt %}Save changes{% else %}Add amount owed{% endif %}</button>
+      {% if edited_debt %}<a href="{% url 'learning:finance' %}#debts-heading">Cancel edit</a>{% endif %}
+    </form>
+    {% if debts %}
+      <ul class="welcome finance-transactions" aria-label="Amounts owed by person">
+        {% for debt in debts %}
+          <li>
+            <strong>{{ debt.name }}</strong>
+            <div class="finance-transaction-actions">
+              <strong>AUD {{ debt.amount|floatformat:2 }}</strong>
+              <a href="{% url 'learning:finance' %}?edit_debt={{ debt.pk }}#debts-heading" aria-label="Edit amount owed to {{ debt.name }}">Edit</a>
+              <form method="post" action="{% url 'learning:finance' %}#debts-heading">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove_debt">
+                <input type="hidden" name="debt_id" value="{{ debt.pk }}">
+                <button class="finance-remove" type="submit" aria-label="Remove amount owed to {{ debt.name }}">Remove</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
   <section id="transactions" aria-labelledby="transactions-heading">
     <h2 id="transactions-heading">Transactions</h2>
     {% if transactions %}

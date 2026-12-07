@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django import forms
 
-from .models import FinanceCash, FinanceExpense
+from .models import FinanceCash, FinanceDebt, FinanceExpense
 
 
 CARD_NUMBER = re.compile(r'[0-9](?:[\s-]*[0-9]){12,}')
@@ -45,6 +45,14 @@ class IncomeForm(forms.Form):
         if data.get('metric') == 'amount' and 'amount' in data and data['amount'] is None:
             self.add_error('amount', 'Enter your total income.')
         return data
+
+
+class DebtForm(forms.ModelForm):
+    class Meta:
+        model = FinanceDebt
+        fields = ('name', 'amount')
+        labels = {'name': 'Who you owe', 'amount': 'Amount owed (AUD)'}
+        widgets = {'amount': forms.NumberInput(attrs={'min': '0.01'})}
 
 
 class ExpenseForm(forms.Form):
