@@ -66,16 +66,18 @@
     border: 1px solid #9c6d43;
     box-shadow: 0 1px 2px #52301f99;
     transform-origin: left center;
-    animation: book-page-turn 1.6s ease-in-out infinite;
+    animation: book-page-turn 3.2s linear infinite;
   }
 }
 
 @keyframes book-page-turn {
-  0%, 15% { transform: rotateY(0deg); opacity: 1; }
-  36% { transform: rotateY(-55deg) skewY(-28deg); opacity: 1; }
-  57% { transform: rotateY(-125deg) skewY(28deg); opacity: 1; }
-  77%, 87% { transform: rotateY(-180deg); opacity: 1; }
-  94%, 100% { transform: rotateY(-180deg); opacity: 0; }
+  /* One turn, a pause, then four turns in quick succession. */
+  0%, 43%, 57%, 71%, 85% { transform: rotateY(0deg); opacity: 1; }
+  5%, 47%, 61%, 75%, 89% { transform: rotateY(-55deg) skewY(-28deg); opacity: 1; }
+  9%, 51%, 65%, 79%, 93% { transform: rotateY(-125deg) skewY(28deg); opacity: 1; }
+  13%, 55%, 69%, 83%, 97% { transform: rotateY(-180deg); opacity: 1; }
+  14%, 56%, 70%, 84%, 98%, 100% { transform: rotateY(-180deg); opacity: 0; }
+  42% { transform: rotateY(0deg); opacity: 0; }
 }
 
 :root.brain-cursor-active,
