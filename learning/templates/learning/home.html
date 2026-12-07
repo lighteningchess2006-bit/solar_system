@@ -1,7 +1,7 @@
 {% extends 'learning/base.html' %}
 {% load static %}
 {% block extra_styles %}
-  <script src="{% static 'learning/home-calendar.js' %}?v=google-calendar" defer></script>
+  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-toggle" defer></script>
 {% endblock %}
 {% block content %}
   <div class="home-hero">
@@ -33,11 +33,11 @@
         </thead>
         <tbody data-calendar-days></tbody>
       </table>
-      <section class="home-timetable" aria-labelledby="timetable-heading">
-        <h2 id="timetable-heading">Study timetable</h2>
+      <details class="home-timetable">
+        <summary>Study timetable</summary>
         {% if user.is_authenticated %}
           <form data-timetable-form>
-            <label class="home-timetable__activity">Activity
+            <label>Activity
               <input name="activity" maxlength="100" required>
             </label>
             <label>Day <input name="day" type="date" min="0001-01-01" max="9999-12-31" required></label>
@@ -50,7 +50,7 @@
         {% else %}
           <p class="home-timetable__login"><a href="{% url 'learning:login' %}">Log in to add timetable entries</a></p>
         {% endif %}
-      </section>
+      </details>
     </section>
   </div>
   <section class="subjects" aria-label="Study subjects">

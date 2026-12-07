@@ -9,6 +9,7 @@
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
   const month = new Date();
   const timetable = calendar.querySelector("[data-timetable-form]");
+  const timetableDetails = timetable?.closest("details");
   const entries = calendar.querySelector("[data-timetable-entries]");
   const status = calendar.querySelector("[data-timetable-status]");
   const dayInput = timetable?.elements.namedItem("day");
@@ -122,6 +123,7 @@
           number.type = "button";
           number.addEventListener("click", () => {
             dayInput.value = key;
+            timetableDetails.open = true;
             timetable.elements.namedItem("activity").focus();
           });
         } else {
