@@ -155,7 +155,7 @@
 
   function selectCursor(value) {
     cursorStyle = value === "book" || value === "standard" ? "book" : "brain";
-    glyph.textContent = cursorStyle === "book" ? "\u{1F4D6}" : "\u{1F9E0}";
+    glyph.textContent = cursorStyle === "book" ? "" : "\u{1F9E0}";
     glyph.classList.toggle("brain-cursor__book", cursorStyle === "book");
     if (!layer.hidden) positionIcon();
     updateParticles();
