@@ -1,3 +1,6 @@
 {
-  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then test -n \"$STUDY_HUB_PRODUCTION_DATABASE_URL\" && python manage.py migrate --noinput; fi"
+  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then test -n \"$STUDY_HUB_PRODUCTION_DATABASE_URL\" && python manage.py migrate --noinput; fi",
+  "git": {
+    "deploymentEnabled": true
+  }
 }

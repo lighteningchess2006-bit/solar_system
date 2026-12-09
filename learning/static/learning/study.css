@@ -1,6 +1,7 @@
 :root {
+  --study-typeface: "KG Primary Penmanship", system-ui, sans-serif;
   color-scheme: light;
-  font-family: system-ui, sans-serif;
+  font-family: var(--study-typeface);
   --study-ink: #17345c;
   --study-muted: #4c6382;
   --study-accent: #315f9b;
@@ -30,7 +31,7 @@ a { color: inherit; }
 main { padding: 60px 0 70px; min-height: 72vh; }
 .eyebrow, .number { font-size: 12px; font-weight: 650; letter-spacing: .12em; }
 .eyebrow { color: var(--study-accent); }
-h1 { font: 650 clamp(42px, 7vw, 76px)/1.35 system-ui, sans-serif; margin: 20px 0; letter-spacing: -.035em; }
+h1 { font: 650 clamp(42px, 7vw, 76px)/1.35 var(--study-typeface); margin: 20px 0; letter-spacing: -.035em; }
 .intro { max-width: 570px; font-size: 18px; line-height: 1.7; color: var(--study-muted); }
 
 .home-hero {
@@ -46,7 +47,7 @@ h1 { font: 650 clamp(42px, 7vw, 76px)/1.35 system-ui, sans-serif; margin: 20px 0
   border: 1px solid var(--study-rule);
   border-radius: 16px;
   background: #ffffff;
-  font: 400 13px/1.4 system-ui, sans-serif;
+  font: 400 13px/1.4 var(--study-typeface);
 }
 
 :root[data-orbital-theme]:not([data-orbital-theme="default"]) .home-calendar {
@@ -64,7 +65,7 @@ h1 { font: 650 clamp(42px, 7vw, 76px)/1.35 system-ui, sans-serif; margin: 20px 0
 .home-calendar__navigation h2 {
   margin: 0;
   text-align: center;
-  font: 650 .95rem/1.3 system-ui, sans-serif;
+  font: 650 .95rem/1.3 var(--study-typeface);
 }
 
 .home-calendar__navigation button {
@@ -183,7 +184,7 @@ button.home-calendar__day:hover { box-shadow: inset 0 0 0 1px currentColor; }
   font-size: 1.15rem;
 }
 .number { color: #4c6382; font-size: 10px; }
-h2 { font: 650 30px/1.4 system-ui, sans-serif; margin: 18px 0 8px; }
+h2 { font: 650 30px/1.4 var(--study-typeface); margin: 18px 0 8px; }
 .card p:not(.number), .welcome p { line-height: 1.75; }
 .button { display: inline-flex; justify-content: space-between; gap: 28px; padding: 14px 20px; margin-top: auto; border-radius: 8px; background: #245da8; color: white; text-decoration: none; font-weight: 650; }
 .button:hover { background: #19467f; }
