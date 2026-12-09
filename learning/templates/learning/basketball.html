@@ -1,9 +1,25 @@
 {% extends 'learning/base.html' %}
+{% load static %}
 {% block title %}Basketball | Study Hub{% endblock %}
+{% block extra_styles %}
+  <link rel="stylesheet" href="{% static 'learning/basketball-game.css' %}">
+  <script src="{% static 'learning/basketball-game.js' %}" defer></script>
+{% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Basketball</h1>
   <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
+  <section class="welcome basketball-game" aria-labelledby="game-title" data-basketball-game hidden>
+    <h2 id="game-title">Basketball mini game</h2>
+    <p id="game-controls">Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Press <kbd>Q</kbd> when the meter reaches the green zone to shoot.</p>
+    <div class="basketball-game-hud">
+      <strong>Score <output data-score>0</output></strong>
+      <span>Shots <output data-shots>0</output></span>
+      <button class="button" type="button" data-reset>Reset game</button>
+    </div>
+    <canvas width="720" height="440" tabindex="0" aria-label="Basketball court" aria-describedby="game-controls" data-court></canvas>
+    <p class="basketball-game-status" role="status" data-message></p>
+  </section>
   <section class="welcome" aria-labelledby="nba-rules">
     <h2 id="nba-rules">NBA rules</h2>
     <p>Use these rules to follow an NBA game and prepare for the quiz.</p>
