@@ -29,7 +29,6 @@
       <div data-nocturne-player></div>
       <nav aria-label="Account">
         {% if user.is_authenticated %}
-          <a href="{% url 'learning:finance' %}"{% if request.resolver_match.url_name == 'finance' %} aria-current="page"{% endif %}>Finance</a>
           <form method="post" action="{% url 'learning:logout' %}">
             {% csrf_token %}
             <button class="button" type="submit">Log out</button>
