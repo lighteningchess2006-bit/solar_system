@@ -14,14 +14,20 @@
   const hoop = { x: 360, y: 74 };
   const spawn = { x: 360, y: 260 };
   const defenderSpawn = { x: 360, y: 160 };
+  const teammateSpawn = { x: 475, y: 145 };
+  const helpSpawn = { x: 429, y: 118 };
   const player = { ...spawn };
   const defender = { ...defenderSpawn };
+  const teammate = { ...teammateSpawn };
+  const helpDefender = { ...helpSpawn };
   let offenseName = offenseInput.value;
   let defenseName = defenseInput.value;
+  let teammateName;
+  let helpName;
   const keys = new Set();
   const movementKeys = ["arrowup", "arrowleft", "arrowdown", "arrowright", "w", "a", "s", "d"];
   const dribbleKey = "r";
-  const statFields = ["score", "shots", "accuracy", "threes", "dribbles", "contests", "blocks"];
+  const statFields = ["score", "shots", "accuracy", "threes", "dribbles", "oops", "contests", "blocks"];
   const statElements = Object.fromEntries(statFields.map((name) => [name, game.querySelector(`[data-${name}]`)]));
   let stats;
   let elapsed = 0;
@@ -35,6 +41,14 @@
   const distance = () => Math.hypot(player.x - hoop.x, player.y - hoop.y);
   const charge = () => clamp((elapsed - chargeStarted) / 980, 0, 1);
   const isDribbling = () => keys.has(dribbleKey) && !shot && chargeStarted === null;
+  const separation = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
+
+  function setLineup() {
+    teammateName = [...offenseInput.options].find((option) => option.value !== offenseName).value;
+    helpName = [...defenseInput.options].find((option) => option.value !== defenseName).value;
+    game.querySelector("[data-offense-name]").textContent = `${offenseName} & ${teammateName}`;
+    game.querySelector("[data-defense-name]").textContent = `${defenseName} & ${helpName}`;
+  }
 
   function showStats() {
     const values = {
@@ -43,6 +57,7 @@
       accuracy: stats.attempts ? `${Math.round(stats.makes / stats.attempts * 100)}%` : "—",
       threes: `${stats.threesMade}/${stats.threesAttempted}`,
       dribbles: stats.dribbles,
+      oops: stats.oops,
       contests: stats.contests,
       blocks: stats.blocks,
     };
@@ -52,7 +67,9 @@
   function reset() {
     Object.assign(player, spawn);
     Object.assign(defender, defenderSpawn);
-    stats = { score: 0, makes: 0, attempts: 0, threesMade: 0, threesAttempted: 0, dribbles: 0, contests: 0, blocks: 0 };
+    Object.assign(teammate, teammateSpawn);
+    Object.assign(helpDefender, helpSpawn);
+    stats = { score: 0, makes: 0, attempts: 0, threesMade: 0, threesAttempted: 0, dribbles: 0, oops: 0, contests: 0, blocks: 0 };
     keys.clear();
     elapsed = 0;
     nextDribble = 0;
@@ -125,14 +142,22 @@
     circle(hoop.x, hoop.y, 13, "#532817");
 
     drawJersey(defender, 23, "#252c3b", jerseyNumbers.get(defenseName));
+    drawJersey(helpDefender, 21, "#252c3b", jerseyNumbers.get(helpName));
+    drawJersey(teammate, 17, "#2056ae", jerseyNumbers.get(teammateName));
+    circle(player.x, player.y, 21, "#ffd663");
     drawJersey(player, 17, "#2056ae", jerseyNumbers.get(offenseName));
 
     let ballX = player.x + 17;
     let ballY = player.y - 5 + (isDribbling() ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
     if (shot) {
-      const progress = clamp((elapsed - shot.started) / 700, 0, 1);
-      ballX = shot.x + (shot.targetX - shot.x) * progress;
-      ballY = shot.y + (shot.targetY - shot.y) * progress - Math.sin(progress * Math.PI) * shot.arc;
+      const progress = clamp((elapsed - shot.started) / shot.duration, 0, 1);
+      const flight = shot.alleyOop ? Math.min(progress / .78, 1) : progress;
+      ballX = shot.x + (shot.targetX - shot.x) * flight;
+      ballY = shot.y + (shot.targetY - shot.y) * flight - Math.sin(flight * Math.PI) * shot.arc;
+      if (shot.alleyOop && progress >= .78) {
+        ballX = hoop.x;
+        ballY = hoop.y - 26 + (progress - .78) / .22 * 36;
+      }
     }
     circle(ballX, ballY, 8, "#251510");
     circle(ballX, ballY, 6, "#ff9a43");
@@ -140,14 +165,17 @@
     if (chargeStarted !== null) drawShotArrow();
   }
 
-  function moveDefender(delta) {
-    const targetX = hoop.x + (player.x - hoop.x) * .78;
-    const targetY = hoop.y + (player.y - hoop.y) * .78;
-    const dx = targetX - defender.x;
-    const dy = targetY - defender.y;
-    const step = Math.min(1, delta * .085 / (Math.hypot(dx, dy) || 1));
-    defender.x += dx * step;
-    defender.y += dy * step;
+  function moveToward(position, x, y, maxStep) {
+    const dx = x - position.x;
+    const dy = y - position.y;
+    const step = Math.min(1, maxStep / (Math.hypot(dx, dy) || 1));
+    position.x += dx * step;
+    position.y += dy * step;
+  }
+
+  function guard(position, target, delta) {
+    moveToward(position, hoop.x + (target.x - hoop.x) * .78,
+      hoop.y + (target.y - hoop.y) * .78, delta * .085);
   }
 
   function update(timestamp) {
@@ -161,7 +189,14 @@
     const step = delta * speed / (Math.hypot(dx, dy) || 1);
     player.x = clamp(player.x + dx * step, 53, 667);
     player.y = clamp(player.y + dy * step, 106, 351);
-    moveDefender(delta);
+    if (shot?.alleyOop) {
+      moveToward(teammate, hoop.x, hoop.y + 18, delta * .65);
+    } else {
+      const wing = player.x <= hoop.x ? 1 : -1;
+      moveToward(teammate, hoop.x + wing * (106 + 16 * Math.sin(elapsed / 550)), 153, delta * .19);
+    }
+    guard(defender, player, delta);
+    guard(helpDefender, teammate, delta);
 
     if (dribbling && elapsed >= nextDribble) {
       stats.dribbles += 1;
@@ -169,11 +204,12 @@
       showStats();
     }
 
-    if (shot && elapsed - shot.started >= 700) {
+    if (shot && elapsed - shot.started >= shot.duration) {
       if (shot.points) {
         stats.score += shot.points;
         stats.makes += 1;
         if (shot.points === 3) stats.threesMade += 1;
+        if (shot.alleyOop) stats.oops += 1;
       }
       message.textContent = shot.result;
       shot = null;
@@ -183,15 +219,37 @@
     frame = requestAnimationFrame(update);
   }
 
+  function lob() {
+    if (shot || chargeStarted !== null) return;
+    stats.attempts += 1;
+    shot = {
+      x: player.x + 17,
+      y: player.y - 5,
+      targetX: hoop.x,
+      targetY: hoop.y - 26,
+      arc: 48,
+      started: elapsed,
+      duration: 900,
+      points: 2,
+      alleyOop: true,
+      result: `${teammateName} dunks the alley-oop! +2 points.`,
+    };
+    showStats();
+  }
+
   function shoot() {
     if (chargeStarted === null) return;
     const release = charge();
     chargeStarted = null;
-    const separation = Math.hypot(player.x - defender.x, player.y - defender.y);
-    const contested = separation < 92;
-    const inBlockingPosition = separation < 42 && defender.y < player.y && Math.abs(player.x - defender.x) < 24;
+    const defenders = [
+      { position: defender, name: defenseName },
+      { position: helpDefender, name: helpName },
+    ];
+    const contested = defenders.some(({ position }) => separation(player, position) < 92);
+    const blocker = defenders.find(({ position }) =>
+      separation(player, position) < 42 && position.y < player.y && Math.abs(player.x - position.x) < 24);
     const mistimed = release < .88 || release > .98;
-    const blocked = inBlockingPosition && mistimed && Math.random() < .35;
+    const blocked = blocker && mistimed && Math.random() < .35;
     const made = !blocked && release >= (contested ? .88 : .82) && release <= .98;
     const points = distance() > 205 ? 3 : 2;
     stats.attempts += 1;
@@ -201,12 +259,13 @@
     shot = {
       x: player.x + 17,
       y: player.y - 5,
-      targetX: blocked ? defender.x : hoop.x + (made ? 0 : release < .88 ? -43 : 43),
-      targetY: blocked ? defender.y : hoop.y,
+      targetX: blocked ? blocker.position.x : hoop.x + (made ? 0 : release < .88 ? -43 : 43),
+      targetY: blocked ? blocker.position.y : hoop.y,
       arc: blocked ? 22 : 64,
       started: elapsed,
+      duration: 700,
       points: made ? points : 0,
-      result: blocked ? `Blocked by ${defenseName}!` : made ? `Basket! +${points} points.` : release < .88 ? "Short. Hold Q a little longer." : "Long. Release Q before the arrow reaches the top.",
+      result: blocked ? `Blocked by ${blocker.name}!` : made ? `Basket! +${points} points.` : release < .88 ? "Short. Hold Q a little longer." : "Long. Release Q before the arrow reaches the top.",
     };
     showStats();
   }
@@ -238,6 +297,8 @@
       keys.add(key);
     } else if (key === "q") {
       if (!event.repeat && !shot && chargeStarted === null) chargeStarted = elapsed;
+    } else if (key === "e") {
+      if (!event.repeat) lob();
     } else {
       return;
     }
@@ -257,14 +318,14 @@
     event.preventDefault();
     offenseName = offenseInput.value;
     defenseName = defenseInput.value;
-    game.querySelector("[data-offense-name]").textContent = offenseName;
-    game.querySelector("[data-defense-name]").textContent = defenseName;
+    setLineup();
     reset();
-    message.textContent = `${offenseName} against ${defenseName}. Ready to play.`;
+    message.textContent = "Matchup ready.";
     court.focus();
   });
 
   message.textContent = "Click or tab to the court to play.";
+  setLineup();
   reset();
   game.hidden = false;
 })();
