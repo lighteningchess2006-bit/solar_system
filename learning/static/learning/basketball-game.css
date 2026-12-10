@@ -1,0 +1,42 @@
+.basketball-game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin: 1rem 0 .75rem;
+}
+
+.basketball-game-hud button {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.basketball-game canvas {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.basketball-game canvas:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.basketball-game-status {
+  min-height: 1.5em;
+}
+
+.basketball-game-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: .75rem;
+}
+
+.basketball-game-stats dd {
+  margin: .15rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

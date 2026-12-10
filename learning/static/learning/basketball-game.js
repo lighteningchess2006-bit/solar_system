@@ -1,0 +1,248 @@
+(() => {
+  const game = document.querySelector("[data-basketball-game]");
+  const court = game.querySelector("[data-court]");
+  const ctx = court.getContext("2d");
+  if (!ctx) return;
+
+  const message = game.querySelector("[data-message]");
+  const hoop = { x: 360, y: 74 };
+  const spawn = { x: 360, y: 260 };
+  const defenderSpawn = { x: 360, y: 160 };
+  const player = { ...spawn };
+  const defender = { ...defenderSpawn };
+  const keys = new Set();
+  const movementKeys = ["arrowup", "arrowleft", "arrowdown", "arrowright", "w", "a", "s", "d"];
+  const statFields = ["score", "shots", "accuracy", "threes", "dribbles", "contests", "blocks"];
+  const statElements = Object.fromEntries(statFields.map((name) => [name, game.querySelector(`[data-${name}]`)]));
+  let stats;
+  let elapsed = 0;
+  let previousFrame = null;
+  let frame = null;
+  let shot = null;
+  let chargeStarted = null;
+  let nextDribble = 0;
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const distance = () => Math.hypot(player.x - hoop.x, player.y - hoop.y);
+  const charge = () => clamp((elapsed - chargeStarted) / 980, 0, 1);
+
+  function showStats() {
+    const values = {
+      score: stats.score,
+      shots: `${stats.makes}/${stats.attempts}`,
+      accuracy: stats.attempts ? `${Math.round(stats.makes / stats.attempts * 100)}%` : "—",
+      threes: `${stats.threesMade}/${stats.threesAttempted}`,
+      dribbles: stats.dribbles,
+      contests: stats.contests,
+      blocks: stats.blocks,
+    };
+    for (const name of statFields) statElements[name].textContent = values[name];
+  }
+
+  function reset() {
+    Object.assign(player, spawn);
+    Object.assign(defender, defenderSpawn);
+    stats = { score: 0, makes: 0, attempts: 0, threesMade: 0, threesAttempted: 0, dribbles: 0, contests: 0, blocks: 0 };
+    keys.clear();
+    elapsed = 0;
+    nextDribble = 0;
+    shot = null;
+    chargeStarted = null;
+    showStats();
+    draw();
+  }
+
+  function circle(x, y, radius, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawJersey(position, radius, color, number) {
+    circle(position.x, position.y + 4, radius, "#0005");
+    circle(position.x, position.y, radius, "#ebf4fb");
+    circle(position.x, position.y, radius - 3, color);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(number, position.x, position.y);
+  }
+
+  function drawShotArrow() {
+    const x = clamp(player.x + 45, 34, court.width - 20);
+    const base = Math.max(115, player.y + 14);
+    const tip = base - 15 - charge() * 81;
+    ctx.strokeStyle = "#fef3c7";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, base - 96);
+    ctx.lineTo(x + 9, base - 96);
+    ctx.moveTo(x, base);
+    ctx.lineTo(x, tip);
+    ctx.lineTo(x - 7, tip + 8);
+    ctx.moveTo(x, tip);
+    ctx.lineTo(x + 7, tip + 8);
+    ctx.stroke();
+  }
+
+  function draw() {
+    ctx.fillStyle = "#152237";
+    ctx.fillRect(0, 0, court.width, court.height);
+    ctx.fillStyle = "#a75e37";
+    ctx.fillRect(28, 26, 664, 350);
+    for (let x = 28; x < 692; x += 32) {
+      ctx.fillStyle = "#ffffff0e";
+      ctx.fillRect(x, 26, 16, 350);
+    }
+
+    ctx.strokeStyle = "#ffe7ce";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 34, 648, 334);
+    ctx.strokeRect(286, 34, 148, 146);
+    ctx.beginPath();
+    ctx.arc(hoop.x, 180, 45, 0, Math.PI);
+    ctx.stroke();
+    const arcEdge = Math.asin((hoop.y - 34) / 205);
+    ctx.beginPath();
+    ctx.arc(hoop.x, hoop.y, 205, -arcEdge, Math.PI + arcEdge);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f7faff";
+    ctx.fillRect(hoop.x - 30, 53, 60, 5);
+    circle(hoop.x, hoop.y, 17, "#ffad6f");
+    circle(hoop.x, hoop.y, 13, "#532817");
+
+    drawJersey(defender, 23, "#252c3b", "1");
+    drawJersey(player, 17, "#2056ae", "30");
+
+    let ballX = player.x + 17;
+    let ballY = player.y - 5 + (keys.has("d") ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
+    if (shot) {
+      const progress = clamp((elapsed - shot.started) / 700, 0, 1);
+      ballX = shot.x + (shot.targetX - shot.x) * progress;
+      ballY = shot.y + (shot.targetY - shot.y) * progress - Math.sin(progress * Math.PI) * shot.arc;
+    }
+    circle(ballX, ballY, 8, "#251510");
+    circle(ballX, ballY, 6, "#ff9a43");
+
+    if (chargeStarted !== null) drawShotArrow();
+  }
+
+  function moveDefender(delta) {
+    const targetX = hoop.x + (player.x - hoop.x) * .78;
+    const targetY = hoop.y + (player.y - hoop.y) * .78;
+    const dx = targetX - defender.x;
+    const dy = targetY - defender.y;
+    const step = Math.min(1, delta * .13 / (Math.hypot(dx, dy) || 1));
+    defender.x += dx * step;
+    defender.y += dy * step;
+  }
+
+  function update(timestamp) {
+    const delta = previousFrame === null ? 0 : Math.min(timestamp - previousFrame, 40);
+    previousFrame = timestamp;
+    elapsed += delta;
+    const dribbling = keys.has("d") && !shot && chargeStarted === null;
+    const dx = Number(keys.has("arrowright")) - Number(keys.has("arrowleft") || keys.has("a"));
+    const dy = Number(keys.has("arrowdown") || keys.has("s")) - Number(keys.has("arrowup") || keys.has("w"));
+    const speed = chargeStarted === null ? (dribbling ? .34 : .24) : .14;
+    const step = delta * speed / (Math.hypot(dx, dy) || 1);
+    player.x = clamp(player.x + dx * step, 53, 667);
+    player.y = clamp(player.y + dy * step, 106, 351);
+    moveDefender(delta);
+
+    if (dribbling && elapsed >= nextDribble) {
+      stats.dribbles += 1;
+      nextDribble = elapsed + 270;
+      showStats();
+    }
+
+    if (shot && elapsed - shot.started >= 700) {
+      if (shot.points) {
+        stats.score += shot.points;
+        stats.makes += 1;
+        if (shot.points === 3) stats.threesMade += 1;
+      }
+      message.textContent = shot.result;
+      shot = null;
+      showStats();
+    }
+    draw();
+    frame = requestAnimationFrame(update);
+  }
+
+  function shoot() {
+    if (chargeStarted === null) return;
+    const release = charge();
+    chargeStarted = null;
+    const separation = Math.hypot(player.x - defender.x, player.y - defender.y);
+    const contested = separation < 92;
+    const blocked = separation < 48 && defender.y < player.y && (release < .91 || release >= .99);
+    const made = !blocked && release >= (contested ? .88 : .82) && release <= .98;
+    const points = distance() > 205 ? 3 : 2;
+    stats.attempts += 1;
+    if (points === 3) stats.threesAttempted += 1;
+    if (contested) stats.contests += 1;
+    if (blocked) stats.blocks += 1;
+    shot = {
+      x: player.x + 17,
+      y: player.y - 5,
+      targetX: blocked ? defender.x : hoop.x + (made ? 0 : release < .88 ? -43 : 43),
+      targetY: blocked ? defender.y : hoop.y,
+      arc: blocked ? 22 : 64,
+      started: elapsed,
+      points: made ? points : 0,
+      result: blocked ? "Blocked by Wembanyama!" : made ? `Basket! +${points} points.` : release < .88 ? "Short. Hold Q a little longer." : "Long. Release Q before the arrow reaches the top.",
+    };
+    showStats();
+  }
+
+  function pause() {
+    keys.clear();
+    chargeStarted = null;
+    cancelAnimationFrame(frame);
+    frame = null;
+    previousFrame = null;
+    draw();
+  }
+
+  function resume() {
+    if (frame === null) frame = requestAnimationFrame(update);
+  }
+
+  court.addEventListener("click", () => court.focus());
+  court.addEventListener("focus", resume);
+  court.addEventListener("blur", pause);
+  window.addEventListener("blur", pause);
+  window.addEventListener("focus", () => {
+    if (document.activeElement === court) resume();
+  });
+  court.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (movementKeys.includes(key)) {
+      keys.add(key);
+    } else if (key === "q") {
+      if (!event.repeat && !shot && chargeStarted === null) chargeStarted = elapsed;
+    } else {
+      return;
+    }
+    event.preventDefault();
+  });
+  court.addEventListener("keyup", (event) => {
+    const key = event.key.toLowerCase();
+    keys.delete(key);
+    if (key === "q") shoot();
+  });
+  game.querySelector("[data-reset]").addEventListener("click", () => {
+    reset();
+    message.textContent = "Game reset.";
+    court.focus();
+  });
+
+  message.textContent = "Click or tab to the court to play.";
+  reset();
+  game.hidden = false;
+})();
