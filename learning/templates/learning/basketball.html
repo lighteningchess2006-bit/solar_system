@@ -11,14 +11,23 @@
   <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
   <section class="welcome basketball-game" aria-labelledby="game-title" data-basketball-game hidden>
     <h2 id="game-title">Basketball mini game</h2>
-    <p id="game-controls">Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Press <kbd>Q</kbd> when the meter reaches the green zone to shoot.</p>
+    <p>Play as <strong>Stephen Curry #30</strong> against <strong>Victor Wembanyama #1</strong>.</p>
+    <p id="game-controls">Use the arrow keys to move. Hold <kbd>D</kbd> to dribble past the defender. Hold <kbd>Q</kbd> to raise the shot arrow, then release just before it reaches the top.</p>
     <div class="basketball-game-hud">
       <strong>Score <output data-score>0</output></strong>
-      <span>Shots <output data-shots>0</output></span>
       <button class="button" type="button" data-reset>Reset game</button>
     </div>
     <canvas width="720" height="440" tabindex="0" aria-label="Basketball court" aria-describedby="game-controls" data-court></canvas>
     <p class="basketball-game-status" role="status" data-message></p>
+    <dl class="basketball-game-stats" aria-label="Game stats">
+      <div><dt>Curry field goals</dt><dd data-shots>0/0</dd></div>
+      <div><dt>Curry FG%</dt><dd data-accuracy>—</dd></div>
+      <div><dt>Curry three-pointers</dt><dd data-threes>0/0</dd></div>
+      <div><dt>Curry dribbles</dt><dd data-dribbles>0</dd></div>
+      <div><dt>Wembanyama contests</dt><dd data-contests>0</dd></div>
+      <div><dt>Wembanyama blocks</dt><dd data-blocks>0</dd></div>
+    </dl>
+    <p class="basketball-game-profiles">Full NBA stats for <a href="https://www.nba.com/stats/player/201939">Stephen Curry</a> and <a href="https://www.nba.com/stats/player/1641705">Victor Wembanyama</a>.</p>
   </section>
   <section class="welcome" aria-labelledby="nba-rules">
     <h2 id="nba-rules">NBA rules</h2>
