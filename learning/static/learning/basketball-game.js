@@ -9,7 +9,7 @@
   const offenseInput = matchupForm.querySelector("[data-offense]");
   const defenseInput = matchupForm.querySelector("[data-defense]");
   const jerseyNumbers = new Map([...matchupForm.querySelectorAll("option")].map((option) => [
-    option.value.toLowerCase(), option.dataset.number,
+    option.value, option.dataset.number,
   ]));
   const hoop = { x: 360, y: 74 };
   const spawn = { x: 360, y: 260 };
@@ -35,11 +35,6 @@
   const distance = () => Math.hypot(player.x - hoop.x, player.y - hoop.y);
   const charge = () => clamp((elapsed - chargeStarted) / 980, 0, 1);
   const isDribbling = () => keys.has(dribbleKey) && !shot && chargeStarted === null;
-
-  function jerseyLabel(name) {
-    return jerseyNumbers.get(name.toLowerCase()) ??
-      name.split(/\s+/u).slice(0, 2).map((word) => [...word][0]).join("").toUpperCase();
-  }
 
   function showStats() {
     const values = {
@@ -129,8 +124,8 @@
     circle(hoop.x, hoop.y, 17, "#ffad6f");
     circle(hoop.x, hoop.y, 13, "#532817");
 
-    drawJersey(defender, 23, "#252c3b", jerseyLabel(defenseName));
-    drawJersey(player, 17, "#2056ae", jerseyLabel(offenseName));
+    drawJersey(defender, 23, "#252c3b", jerseyNumbers.get(defenseName));
+    drawJersey(player, 17, "#2056ae", jerseyNumbers.get(offenseName));
 
     let ballX = player.x + 17;
     let ballY = player.y - 5 + (isDribbling() ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
@@ -258,17 +253,10 @@
     message.textContent = "Game reset.";
     court.focus();
   });
-  defenseInput.addEventListener("input", () => defenseInput.setCustomValidity(""));
   matchupForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const selectedDefender = defenseInput.value.trim();
-    if (!selectedDefender) {
-      defenseInput.setCustomValidity("Enter a player name.");
-      defenseInput.reportValidity();
-      return;
-    }
     offenseName = offenseInput.value;
-    defenseName = selectedDefender;
+    defenseName = defenseInput.value;
     game.querySelector("[data-offense-name]").textContent = offenseName;
     game.querySelector("[data-defense-name]").textContent = defenseName;
     reset();
