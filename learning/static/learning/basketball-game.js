@@ -137,7 +137,7 @@
     const targetY = hoop.y + (player.y - hoop.y) * .78;
     const dx = targetX - defender.x;
     const dy = targetY - defender.y;
-    const step = Math.min(1, delta * .13 / (Math.hypot(dx, dy) || 1));
+    const step = Math.min(1, delta * .085 / (Math.hypot(dx, dy) || 1));
     defender.x += dx * step;
     defender.y += dy * step;
   }
@@ -181,7 +181,9 @@
     chargeStarted = null;
     const separation = Math.hypot(player.x - defender.x, player.y - defender.y);
     const contested = separation < 92;
-    const blocked = separation < 48 && defender.y < player.y && (release < .91 || release >= .99);
+    const inBlockingPosition = separation < 42 && defender.y < player.y && Math.abs(player.x - defender.x) < 24;
+    const mistimed = release < .88 || release > .98;
+    const blocked = inBlockingPosition && mistimed && Math.random() < .35;
     const made = !blocked && release >= (contested ? .88 : .82) && release <= .98;
     const points = distance() > 205 ? 3 : 2;
     stats.attempts += 1;
