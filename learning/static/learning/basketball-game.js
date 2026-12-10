@@ -12,6 +12,7 @@
   const defender = { ...defenderSpawn };
   const keys = new Set();
   const movementKeys = ["arrowup", "arrowleft", "arrowdown", "arrowright", "w", "a", "s", "d"];
+  const dribbleKey = "r";
   const statFields = ["score", "shots", "accuracy", "threes", "dribbles", "contests", "blocks"];
   const statElements = Object.fromEntries(statFields.map((name) => [name, game.querySelector(`[data-${name}]`)]));
   let stats;
@@ -25,6 +26,7 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const distance = () => Math.hypot(player.x - hoop.x, player.y - hoop.y);
   const charge = () => clamp((elapsed - chargeStarted) / 980, 0, 1);
+  const isDribbling = () => keys.has(dribbleKey) && !shot && chargeStarted === null;
 
   function showStats() {
     const values = {
@@ -118,7 +120,7 @@
     drawJersey(player, 17, "#2056ae", "30");
 
     let ballX = player.x + 17;
-    let ballY = player.y - 5 + (keys.has("d") ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
+    let ballY = player.y - 5 + (isDribbling() ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
     if (shot) {
       const progress = clamp((elapsed - shot.started) / 700, 0, 1);
       ballX = shot.x + (shot.targetX - shot.x) * progress;
@@ -144,8 +146,8 @@
     const delta = previousFrame === null ? 0 : Math.min(timestamp - previousFrame, 40);
     previousFrame = timestamp;
     elapsed += delta;
-    const dribbling = keys.has("d") && !shot && chargeStarted === null;
-    const dx = Number(keys.has("arrowright")) - Number(keys.has("arrowleft") || keys.has("a"));
+    const dribbling = isDribbling();
+    const dx = Number(keys.has("arrowright") || keys.has("d")) - Number(keys.has("arrowleft") || keys.has("a"));
     const dy = Number(keys.has("arrowdown") || keys.has("s")) - Number(keys.has("arrowup") || keys.has("w"));
     const speed = chargeStarted === null ? (dribbling ? .34 : .24) : .14;
     const step = delta * speed / (Math.hypot(dx, dy) || 1);
@@ -222,7 +224,7 @@
   court.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.toLowerCase();
-    if (movementKeys.includes(key)) {
+    if (movementKeys.includes(key) || key === dribbleKey) {
       keys.add(key);
     } else if (key === "q") {
       if (!event.repeat && !shot && chargeStarted === null) chargeStarted = elapsed;
