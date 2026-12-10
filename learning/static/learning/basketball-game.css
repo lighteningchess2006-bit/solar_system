@@ -40,3 +40,30 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.basketball-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+}
+
+.basketball-matchup p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.basketball-matchup label {
+  display: grid;
+  flex: 1 1 160px;
+  gap: .25rem;
+}
+
+.basketball-matchup input,
+.basketball-matchup select {
+  width: 100%;
+  padding: .55rem;
+}
+
+.basketball-matchup button {
+  cursor: pointer;
+}

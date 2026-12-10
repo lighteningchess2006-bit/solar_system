@@ -5,11 +5,19 @@
   if (!ctx) return;
 
   const message = game.querySelector("[data-message]");
+  const matchupForm = game.querySelector("[data-matchup-form]");
+  const offenseInput = matchupForm.querySelector("[data-offense]");
+  const defenseInput = matchupForm.querySelector("[data-defense]");
+  const jerseyNumbers = new Map([...matchupForm.querySelectorAll("option")].map((option) => [
+    option.value.toLowerCase(), option.dataset.number,
+  ]));
   const hoop = { x: 360, y: 74 };
   const spawn = { x: 360, y: 260 };
   const defenderSpawn = { x: 360, y: 160 };
   const player = { ...spawn };
   const defender = { ...defenderSpawn };
+  let offenseName = offenseInput.value;
+  let defenseName = defenseInput.value;
   const keys = new Set();
   const movementKeys = ["arrowup", "arrowleft", "arrowdown", "arrowright", "w", "a", "s", "d"];
   const dribbleKey = "r";
@@ -27,6 +35,11 @@
   const distance = () => Math.hypot(player.x - hoop.x, player.y - hoop.y);
   const charge = () => clamp((elapsed - chargeStarted) / 980, 0, 1);
   const isDribbling = () => keys.has(dribbleKey) && !shot && chargeStarted === null;
+
+  function jerseyLabel(name) {
+    return jerseyNumbers.get(name.toLowerCase()) ??
+      name.split(/\s+/u).slice(0, 2).map((word) => [...word][0]).join("").toUpperCase();
+  }
 
   function showStats() {
     const values = {
@@ -116,8 +129,8 @@
     circle(hoop.x, hoop.y, 17, "#ffad6f");
     circle(hoop.x, hoop.y, 13, "#532817");
 
-    drawJersey(defender, 23, "#252c3b", "1");
-    drawJersey(player, 17, "#2056ae", "30");
+    drawJersey(defender, 23, "#252c3b", jerseyLabel(defenseName));
+    drawJersey(player, 17, "#2056ae", jerseyLabel(offenseName));
 
     let ballX = player.x + 17;
     let ballY = player.y - 5 + (isDribbling() ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
@@ -198,7 +211,7 @@
       arc: blocked ? 22 : 64,
       started: elapsed,
       points: made ? points : 0,
-      result: blocked ? "Blocked by Wembanyama!" : made ? `Basket! +${points} points.` : release < .88 ? "Short. Hold Q a little longer." : "Long. Release Q before the arrow reaches the top.",
+      result: blocked ? `Blocked by ${defenseName}!` : made ? `Basket! +${points} points.` : release < .88 ? "Short. Hold Q a little longer." : "Long. Release Q before the arrow reaches the top.",
     };
     showStats();
   }
@@ -243,6 +256,23 @@
   game.querySelector("[data-reset]").addEventListener("click", () => {
     reset();
     message.textContent = "Game reset.";
+    court.focus();
+  });
+  defenseInput.addEventListener("input", () => defenseInput.setCustomValidity(""));
+  matchupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const selectedDefender = defenseInput.value.trim();
+    if (!selectedDefender) {
+      defenseInput.setCustomValidity("Enter a player name.");
+      defenseInput.reportValidity();
+      return;
+    }
+    offenseName = offenseInput.value;
+    defenseName = selectedDefender;
+    game.querySelector("[data-offense-name]").textContent = offenseName;
+    game.querySelector("[data-defense-name]").textContent = defenseName;
+    reset();
+    message.textContent = `${offenseName} against ${defenseName}. Ready to play.`;
     court.focus();
   });
 

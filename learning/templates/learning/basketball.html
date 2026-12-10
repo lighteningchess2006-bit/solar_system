@@ -2,8 +2,8 @@
 {% load static %}
 {% block title %}Basketball | Study Hub{% endblock %}
 {% block extra_styles %}
-  <link rel="stylesheet" href="{% static 'learning/basketball-game.css' %}">
-  <script src="{% static 'learning/basketball-game.js' %}?v=defense-balance" defer></script>
+  <link rel="stylesheet" href="{% static 'learning/basketball-game.css' %}?v=matchup">
+  <script src="{% static 'learning/basketball-game.js' %}?v=matchup" defer></script>
 {% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
@@ -11,7 +11,28 @@
   <p class="intro">Learn how to move the ball, work with teammates and shoot with control.</p>
   <section class="welcome basketball-game" aria-labelledby="game-title" data-basketball-game hidden>
     <h2 id="game-title">Basketball mini game</h2>
-    <p>Play as <strong>Stephen Curry #30</strong> against <strong>Victor Wembanyama #1</strong>.</p>
+    <form class="basketball-matchup" data-matchup-form aria-describedby="matchup-help">
+      <p id="matchup-help">Pick an offensive player and choose or type any defender. Starting a matchup resets the score and game stats.</p>
+      <label>Offense
+        <select data-offense>
+          <option data-number="30">Stephen Curry</option>
+          <option data-number="23">LeBron James</option>
+          <option data-number="35">Kevin Durant</option>
+          <option data-number="13">James Harden</option>
+          <option data-number="5">Anthony Edwards</option>
+        </select>
+      </label>
+      <label>Defense <input type="text" data-defense list="basketball-players" value="Victor Wembanyama" maxlength="60" required></label>
+      <datalist id="basketball-players">
+        <option value="Victor Wembanyama" data-number="1"></option>
+        <option value="Michael Jordan" data-number="23"></option>
+        <option value="Kobe Bryant" data-number="24"></option>
+        <option value="A’ja Wilson" data-number="22"></option>
+        <option value="Caitlin Clark" data-number="22"></option>
+      </datalist>
+      <button class="button" type="submit">Start matchup</button>
+    </form>
+    <p>Offense <strong data-offense-name>Stephen Curry</strong> · Defense <strong data-defense-name>Victor Wembanyama</strong></p>
     <p id="game-controls">Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Hold <kbd>R</kbd> to dribble past the defender. Hold <kbd>Q</kbd> to raise the shot arrow, then release just before it reaches the top.</p>
     <div class="basketball-game-hud">
       <strong>Score <output data-score>0</output></strong>
@@ -20,12 +41,12 @@
     <canvas width="720" height="440" tabindex="0" aria-label="Basketball court" aria-describedby="game-controls" data-court></canvas>
     <p class="basketball-game-status" role="status" data-message></p>
     <dl class="basketball-game-stats" aria-label="Game stats">
-      <div><dt>Curry field goals</dt><dd data-shots>0/0</dd></div>
-      <div><dt>Curry FG%</dt><dd data-accuracy>—</dd></div>
-      <div><dt>Curry three-pointers</dt><dd data-threes>0/0</dd></div>
-      <div><dt>Curry dribbles</dt><dd data-dribbles>0</dd></div>
-      <div><dt>Wembanyama contests</dt><dd data-contests>0</dd></div>
-      <div><dt>Wembanyama blocks</dt><dd data-blocks>0</dd></div>
+      <div><dt>Field goals</dt><dd data-shots>0/0</dd></div>
+      <div><dt>FG%</dt><dd data-accuracy>—</dd></div>
+      <div><dt>Three-pointers</dt><dd data-threes>0/0</dd></div>
+      <div><dt>Dribbles</dt><dd data-dribbles>0</dd></div>
+      <div><dt>Defensive contests</dt><dd data-contests>0</dd></div>
+      <div><dt>Blocks</dt><dd data-blocks>0</dd></div>
     </dl>
     <p class="basketball-game-profiles">Full NBA stats for <a href="https://www.nba.com/stats/player/201939">Stephen Curry</a> and <a href="https://www.nba.com/stats/player/1641705">Victor Wembanyama</a>.</p>
   </section>
