@@ -16,11 +16,12 @@
   const defenderSpawn = { x: 360, y: 160 };
   const teammateSpawn = { x: 475, y: 145 };
   const helpSpawn = { x: 429, y: 118 };
-  const player = { ...spawn };
+  let player = { ...spawn };
   const defender = { ...defenderSpawn };
-  const teammate = { ...teammateSpawn };
+  let teammate = { ...teammateSpawn };
   const helpDefender = { ...helpSpawn };
-  let offenseName = offenseInput.value;
+  let startingOffense = offenseInput.value;
+  let offenseName;
   let defenseName = defenseInput.value;
   let teammateName;
   let helpName;
@@ -44,6 +45,7 @@
   const separation = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
 
   function setLineup() {
+    offenseName = startingOffense;
     teammateName = [...offenseInput.options].find((option) => option.value !== offenseName).value;
     helpName = [...defenseInput.options].find((option) => option.value !== defenseName).value;
     game.querySelector("[data-offense-name]").textContent = `${offenseName} & ${teammateName}`;
@@ -65,6 +67,7 @@
   }
 
   function reset() {
+    setLineup();
     Object.assign(player, spawn);
     Object.assign(defender, defenderSpawn);
     Object.assign(teammate, teammateSpawn);
@@ -191,7 +194,7 @@
     player.y = clamp(player.y + dy * step, 106, 351);
     if (shot?.alleyOop) {
       moveToward(teammate, hoop.x, hoop.y + 18, delta * .65);
-    } else {
+    } else if (!shot?.pass) {
       const wing = player.x <= hoop.x ? 1 : -1;
       moveToward(teammate, hoop.x + wing * (106 + 16 * Math.sin(elapsed / 550)), 153, delta * .19);
     }
@@ -205,6 +208,10 @@
     }
 
     if (shot && elapsed - shot.started >= shot.duration) {
+      if (shot.pass) {
+        [player, teammate] = [teammate, player];
+        [offenseName, teammateName] = [teammateName, offenseName];
+      }
       if (shot.points) {
         stats.score += shot.points;
         stats.makes += 1;
@@ -217,6 +224,21 @@
     }
     draw();
     frame = requestAnimationFrame(update);
+  }
+
+  function pass() {
+    if (shot || chargeStarted !== null) return;
+    shot = {
+      x: player.x + 17,
+      y: player.y - 5,
+      targetX: teammate.x + 17,
+      targetY: teammate.y - 5,
+      arc: 12,
+      started: elapsed,
+      duration: 330,
+      pass: true,
+      result: `${teammateName} has the ball.`,
+    };
   }
 
   function lob() {
@@ -299,6 +321,8 @@
       if (!event.repeat && !shot && chargeStarted === null) chargeStarted = elapsed;
     } else if (key === "e") {
       if (!event.repeat) lob();
+    } else if (key === "c") {
+      if (!event.repeat) pass();
     } else {
       return;
     }
@@ -316,16 +340,14 @@
   });
   matchupForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    offenseName = offenseInput.value;
+    startingOffense = offenseInput.value;
     defenseName = defenseInput.value;
-    setLineup();
     reset();
     message.textContent = "Matchup ready.";
     court.focus();
   });
 
   message.textContent = "Click or tab to the court to play.";
-  setLineup();
   reset();
   game.hidden = false;
 })();

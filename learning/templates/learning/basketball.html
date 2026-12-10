@@ -3,7 +3,7 @@
 {% block title %}Basketball | Study Hub{% endblock %}
 {% block extra_styles %}
   <link rel="stylesheet" href="{% static 'learning/basketball-game.css' %}?v=rosters">
-  <script src="{% static 'learning/basketball-game.js' %}?v=two-on-two" defer></script>
+  <script src="{% static 'learning/basketball-game.js' %}?v=passing" defer></script>
 {% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
@@ -33,7 +33,7 @@
       <button class="button" type="submit">Start matchup</button>
     </form>
     <p>Offense <strong data-offense-name>Stephen Curry &amp; LeBron James</strong> · Defense <strong data-defense-name>Victor Wembanyama &amp; Anthony Davis</strong></p>
-    <p id="game-controls">Move your highlighted player with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Hold <kbd>R</kbd> to dribble. Hold <kbd>Q</kbd> to shoot and release just before the arrow reaches the top. Press <kbd>E</kbd> to lob the ball for an automatic alley-oop dunk.</p>
+    <p id="game-controls">Move your highlighted player with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Hold <kbd>R</kbd> to dribble. Hold <kbd>Q</kbd> to shoot and release just before the arrow reaches the top. Press <kbd>C</kbd> to pass and take control of your teammate, or <kbd>E</kbd> for an automatic alley-oop dunk.</p>
     <div class="basketball-game-hud">
       <strong>Score <output data-score>0</output></strong>
       <button class="button" type="button" data-reset>Reset game</button>
