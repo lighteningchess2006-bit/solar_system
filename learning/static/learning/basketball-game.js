@@ -8,9 +8,25 @@
   const matchupForm = game.querySelector("[data-matchup-form]");
   const offenseInput = matchupForm.querySelector("[data-offense]");
   const defenseInput = matchupForm.querySelector("[data-defense]");
-  const jerseyNumbers = new Map([...matchupForm.querySelectorAll("option")].map((option) => [
-    option.value, option.dataset.number,
-  ]));
+  const teammateInput = matchupForm.querySelector("[data-teammate]");
+  const helpInput = matchupForm.querySelector("[data-help-defender]");
+  const roster = new Map([...offenseInput.options, ...defenseInput.options].map((option) => {
+    const portrait = new Image();
+    portrait.src = `https://cdn.nba.com/headshots/nba/latest/260x190/${option.dataset.nbaId}.png`;
+    return [option.value, { number: option.dataset.number, portrait }];
+  }));
+
+  function pairSelectors(first, second) {
+    second.replaceChildren(...Array.from(first.options, (option) => option.cloneNode(true)));
+    function updateOptions() {
+      for (const option of second.options) option.disabled = option.value === first.value;
+      if (second.value === first.value) second.value = Array.from(second.options).find((option) => !option.disabled).value;
+    }
+    first.addEventListener("change", updateOptions);
+    updateOptions();
+  }
+  pairSelectors(offenseInput, teammateInput);
+  pairSelectors(defenseInput, helpInput);
   const hoop = { x: 360, y: 74 };
   const spawn = { x: 360, y: 260 };
   const defenderSpawn = { x: 360, y: 160 };
@@ -21,10 +37,11 @@
   let teammate = { ...teammateSpawn };
   const helpDefender = { ...helpSpawn };
   let startingOffense = offenseInput.value;
+  let startingTeammate = teammateInput.value;
   let offenseName;
   let defenseName = defenseInput.value;
   let teammateName;
-  let helpName;
+  let helpName = helpInput.value;
   const keys = new Set();
   const movementKeys = ["arrowup", "arrowleft", "arrowdown", "arrowright", "w", "a", "s", "d"];
   const dribbleKey = "r";
@@ -46,8 +63,7 @@
 
   function setLineup() {
     offenseName = startingOffense;
-    teammateName = [...offenseInput.options].find((option) => option.value !== offenseName).value;
-    helpName = [...defenseInput.options].find((option) => option.value !== defenseName).value;
+    teammateName = startingTeammate;
     game.querySelector("[data-offense-name]").textContent = `${offenseName} & ${teammateName}`;
     game.querySelector("[data-defense-name]").textContent = `${defenseName} & ${helpName}`;
   }
@@ -89,15 +105,23 @@
     ctx.fill();
   }
 
-  function drawJersey(position, radius, color, number) {
-    circle(position.x, position.y + 4, radius, "#0005");
-    circle(position.x, position.y, radius, "#ebf4fb");
-    circle(position.x, position.y, radius - 3, color);
+  function drawPlayer(position, name, color, height) {
+    const { number, portrait } = roster.get(name);
+    ctx.beginPath();
+    ctx.ellipse(position.x, position.y + 3, 19, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (portrait.naturalWidth) {
+      const width = height * portrait.naturalWidth / portrait.naturalHeight;
+      ctx.drawImage(portrait, position.x - width / 2, position.y - height, width, height);
+      return;
+    }
+    circle(position.x, position.y - 12, 15, color);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 14px system-ui";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(number, position.x, position.y);
+    ctx.fillText(number, position.x, position.y - 12);
   }
 
   function drawShotArrow() {
@@ -144,11 +168,14 @@
     circle(hoop.x, hoop.y, 17, "#ffad6f");
     circle(hoop.x, hoop.y, 13, "#532817");
 
-    drawJersey(defender, 23, "#252c3b", jerseyNumbers.get(defenseName));
-    drawJersey(helpDefender, 21, "#252c3b", jerseyNumbers.get(helpName));
-    drawJersey(teammate, 17, "#2056ae", jerseyNumbers.get(teammateName));
-    circle(player.x, player.y, 21, "#ffd663");
-    drawJersey(player, 17, "#2056ae", jerseyNumbers.get(offenseName));
+    const players = [
+      [defender, defenseName, "#292f3b", 58],
+      [helpDefender, helpName, "#292f3b", 58],
+      [teammate, teammateName, "#4081df", 51],
+      [player, offenseName, "#ffd663", 51],
+    ];
+    players.sort(([first], [second]) => first.y - second.y);
+    for (const appearance of players) drawPlayer(...appearance);
 
     let ballX = player.x + 17;
     let ballY = player.y - 5 + (isDribbling() ? 15 * Math.abs(Math.sin(elapsed * Math.PI / 270)) : 0);
@@ -341,7 +368,9 @@
   matchupForm.addEventListener("submit", (event) => {
     event.preventDefault();
     startingOffense = offenseInput.value;
+    startingTeammate = teammateInput.value;
     defenseName = defenseInput.value;
+    helpName = helpInput.value;
     reset();
     message.textContent = "Matchup ready.";
     court.focus();
@@ -349,5 +378,6 @@
 
   message.textContent = "Click or tab to the court to play.";
   reset();
+  for (const { portrait } of roster.values()) portrait.addEventListener("load", draw);
   game.hidden = false;
 })();

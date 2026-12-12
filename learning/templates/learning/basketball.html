@@ -3,7 +3,7 @@
 {% block title %}Basketball | Study Hub{% endblock %}
 {% block extra_styles %}
   <link rel="stylesheet" href="{% static 'learning/basketball-game.css' %}?v=rosters">
-  <script src="{% static 'learning/basketball-game.js' %}?v=passing" defer></script>
+  <script src="{% static 'learning/basketball-game.js' %}?v=portraits" defer></script>
 {% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
@@ -15,21 +15,23 @@
       <p id="matchup-help">Pick a player for each side. Starting a matchup resets the score and game stats.</p>
       <label>Offense
         <select data-offense>
-          <option data-number="30">Stephen Curry</option>
-          <option data-number="23">LeBron James</option>
-          <option data-number="35">Kevin Durant</option>
-          <option data-number="13">James Harden</option>
-          <option data-number="5">Anthony Edwards</option>
+          <option data-number="30" data-nba-id="201939">Stephen Curry</option>
+          <option data-number="23" data-nba-id="2544">LeBron James</option>
+          <option data-number="35" data-nba-id="201142">Kevin Durant</option>
+          <option data-number="13" data-nba-id="201935">James Harden</option>
+          <option data-number="5" data-nba-id="1630162">Anthony Edwards</option>
         </select>
       </label>
+      <label>Teammate <select data-teammate></select></label>
       <label>Defense
         <select data-defense>
-          <option data-number="1">Victor Wembanyama</option>
-          <option data-number="3">Anthony Davis</option>
-          <option data-number="34">Hakeem Olajuwon</option>
-          <option data-number="27">Rudy Gobert</option>
+          <option data-number="1" data-nba-id="1641705">Victor Wembanyama</option>
+          <option data-number="3" data-nba-id="203076">Anthony Davis</option>
+          <option data-number="34" data-nba-id="165">Hakeem Olajuwon</option>
+          <option data-number="27" data-nba-id="203497">Rudy Gobert</option>
         </select>
       </label>
+      <label>Second defender <select data-help-defender></select></label>
       <button class="button" type="submit">Start matchup</button>
     </form>
     <p>Offense <strong data-offense-name>Stephen Curry &amp; LeBron James</strong> · Defense <strong data-defense-name>Victor Wembanyama &amp; Anthony Davis</strong></p>
