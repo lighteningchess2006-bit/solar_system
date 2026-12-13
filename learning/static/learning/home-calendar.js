@@ -9,11 +9,14 @@
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
   const month = new Date();
   const timetable = calendar.querySelector("[data-timetable-form]");
-  const timetableDetails = timetable?.closest("details");
+  const timetableDetails = calendar.querySelector("[data-timetable]");
+  const timetableDate = calendar.querySelector("[data-timetable-date]");
   const entries = calendar.querySelector("[data-timetable-entries]");
+  const empty = calendar.querySelector("[data-timetable-empty]");
   const status = calendar.querySelector("[data-timetable-status]");
   const dayInput = timetable?.elements.namedItem("day");
   const storageKey = "study-hub-timetable";
+  let selectedDay = localDateKey(month);
   let activities = [];
   if (timetable) {
     try {
@@ -26,7 +29,7 @@
     } catch {
       status.textContent = "Your saved timetable could not be loaded.";
     }
-    dayInput.value = localDateKey(month);
+    dayInput.value = selectedDay;
   }
   month.setDate(1);
 
@@ -59,8 +62,13 @@
   }
 
   function renderEntries() {
+    timetableDate.textContent = dateFormat.format(new Date(`${selectedDay}T12:00`));
+    if (!entries) return;
+    const dayActivities = activities.filter((entry) => entry.day === selectedDay);
+    dayActivities.sort((a, b) => a.start.localeCompare(b.start));
+    empty.hidden = dayActivities.length > 0;
     entries.replaceChildren();
-    for (const entry of activities) {
+    for (const entry of dayActivities) {
       const item = document.createElement("li");
       const description = document.createElement("span");
       description.textContent = `${entry.activity} · ${dateFormat.format(new Date(`${entry.day}T12:00`))} · ${entry.start} · ${entry.duration} min`;
@@ -110,7 +118,7 @@
         date.setDate(day);
         const key = localDateKey(date);
         const count = activities.filter((activity) => activity.day === key).length;
-        const number = document.createElement(timetable ? "button" : "time");
+        const number = document.createElement("button");
         number.className = "home-calendar__day";
         number.textContent = day;
         number.setAttribute("aria-label", count ? `${dateFormat.format(date)}, ${count} scheduled` : dateFormat.format(date));
@@ -119,16 +127,17 @@
           number.classList.add("home-calendar__today");
           number.setAttribute("aria-current", "date");
         }
-        if (timetable) {
-          number.type = "button";
-          number.addEventListener("click", () => {
-            dayInput.value = key;
-            timetableDetails.open = true;
-            timetable.elements.namedItem("activity").focus();
-          });
-        } else {
-          number.dateTime = key;
-        }
+        number.type = "button";
+        number.setAttribute("aria-pressed", String(key === selectedDay));
+        number.addEventListener("click", () => {
+          days.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+          number.setAttribute("aria-pressed", "true");
+          selectedDay = key;
+          if (dayInput) dayInput.value = key;
+          if (status) status.textContent = "";
+          timetableDetails.open = true;
+          renderEntries();
+        });
         cell.append(number);
       }
     }
@@ -158,12 +167,13 @@
     next.sort((a, b) => `${a.day}T${a.start}`.localeCompare(`${b.day}T${b.start}`));
     const selected = new Date(`${day}T12:00`);
     month.setFullYear(selected.getFullYear(), selected.getMonth(), 1);
+    selectedDay = day;
     save(next, "Activity added.");
     activity.value = "";
     activity.focus();
   });
 
   renderMonth();
-  if (timetable) renderEntries();
+  renderEntries();
   calendar.hidden = false;
 })();

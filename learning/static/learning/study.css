@@ -118,6 +118,7 @@ h1 { font: 650 clamp(42px, 7vw, 76px)/1.35 var(--study-typeface); margin: 20px 0
 
 button.home-calendar__day { cursor: pointer; }
 button.home-calendar__day:hover { box-shadow: inset 0 0 0 1px currentColor; }
+button.home-calendar__day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 .home-calendar__scheduled { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
 
 .home-calendar__today {
