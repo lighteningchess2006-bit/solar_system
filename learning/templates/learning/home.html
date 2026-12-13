@@ -1,7 +1,7 @@
 {% extends 'learning/base.html' %}
 {% load static %}
 {% block extra_styles %}
-  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-delete-day" defer></script>
+  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-click-date" defer></script>
 {% endblock %}
 {% block content %}
   <div class="home-hero">
@@ -33,8 +33,7 @@
         </thead>
         <tbody data-calendar-days></tbody>
       </table>
-      <details class="home-timetable" data-timetable>
-        <summary>Study timetable</summary>
+      <section class="home-timetable" data-timetable aria-labelledby="timetable-date" hidden>
         <h3 id="timetable-date" data-timetable-date aria-live="polite"></h3>
         {% if user.is_authenticated %}
           <p data-timetable-empty hidden>No activities scheduled for this day.</p>
@@ -55,7 +54,7 @@
         {% else %}
           <p class="home-timetable__login"><a href="{% url 'learning:login' %}">Log in to view or add timetable entries</a></p>
         {% endif %}
-      </details>
+      </section>
     </section>
   </div>
   <section class="subjects" aria-label="Study subjects">

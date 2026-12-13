@@ -9,7 +9,7 @@
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
   const month = new Date();
   const timetable = calendar.querySelector("[data-timetable-form]");
-  const timetableDetails = calendar.querySelector("[data-timetable]");
+  const timetablePanel = calendar.querySelector("[data-timetable]");
   const timetableDate = calendar.querySelector("[data-timetable-date]");
   const entries = calendar.querySelector("[data-timetable-entries]");
   const empty = calendar.querySelector("[data-timetable-empty]");
@@ -17,7 +17,7 @@
   const status = calendar.querySelector("[data-timetable-status]");
   const dayInput = timetable?.elements.namedItem("day");
   const storageKey = "study-hub-timetable";
-  let selectedDay = localDateKey(month);
+  let selectedDay = null;
   let activities = [];
   if (timetable) {
     try {
@@ -30,7 +30,6 @@
     } catch {
       status.textContent = "Your saved timetable could not be loaded.";
     }
-    dayInput.value = selectedDay;
   }
   month.setDate(1);
 
@@ -137,7 +136,7 @@
           selectedDay = key;
           if (dayInput) dayInput.value = key;
           if (status) status.textContent = "";
-          timetableDetails.open = true;
+          timetablePanel.hidden = false;
           renderEntries();
         });
         cell.append(number);
@@ -145,14 +144,15 @@
     }
   }
 
-  calendar.querySelector("[data-calendar-previous]").addEventListener("click", () => {
-    month.setMonth(month.getMonth() - 1);
+  function changeMonth(offset) {
+    selectedDay = null;
+    timetablePanel.hidden = true;
+    month.setMonth(month.getMonth() + offset);
     renderMonth();
-  });
-  calendar.querySelector("[data-calendar-next]").addEventListener("click", () => {
-    month.setMonth(month.getMonth() + 1);
-    renderMonth();
-  });
+  }
+
+  calendar.querySelector("[data-calendar-previous]").addEventListener("click", () => changeMonth(-1));
+  calendar.querySelector("[data-calendar-next]").addEventListener("click", () => changeMonth(1));
 
   deleteDay?.addEventListener("click", () => {
     if (!window.confirm(`Delete all activities for ${timetableDate.textContent}?`)) return;
@@ -182,6 +182,5 @@
   });
 
   renderMonth();
-  renderEntries();
   calendar.hidden = false;
 })();
