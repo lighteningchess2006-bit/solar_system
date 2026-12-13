@@ -1,0 +1,22 @@
+:root body.study-hub {
+  --study-ink: #f5faf1;
+  --study-muted: #e0efdc;
+  --study-accent: #d6efc7;
+  --study-rule: #d6efc780;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+:root[data-orbital-theme] body.study-hub,
+:root body.study-hub {
+  --orbital-backdrop: linear-gradient(#07180c99, #07180c99), url("subject-forest.jpg");
+}
+
+:root body.study-hub::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--orbital-backdrop) center / cover no-repeat #142b19;
+}
