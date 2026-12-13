@@ -10,6 +10,7 @@
   const month = new Date();
   const timetable = calendar.querySelector("[data-timetable-form]");
   const timetablePanel = calendar.querySelector("[data-timetable]");
+  const timetablePrompt = calendar.querySelector("[data-timetable-prompt]");
   const timetableDate = calendar.querySelector("[data-timetable-date]");
   const entries = calendar.querySelector("[data-timetable-entries]");
   const empty = calendar.querySelector("[data-timetable-empty]");
@@ -137,6 +138,7 @@
           if (dayInput) dayInput.value = key;
           if (status) status.textContent = "";
           timetablePanel.hidden = false;
+          timetablePrompt.hidden = true;
           renderEntries();
         });
         cell.append(number);
@@ -147,6 +149,7 @@
   function changeMonth(offset) {
     selectedDay = null;
     timetablePanel.hidden = true;
+    timetablePrompt.hidden = false;
     month.setMonth(month.getMonth() + offset);
     renderMonth();
   }
