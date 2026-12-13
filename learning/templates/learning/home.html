@@ -1,7 +1,7 @@
 {% extends 'learning/base.html' %}
 {% load static %}
 {% block extra_styles %}
-  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-day" defer></script>
+  <script src="{% static 'learning/home-calendar.js' %}?v=timetable-delete-day" defer></script>
 {% endblock %}
 {% block content %}
   <div class="home-hero">
@@ -39,6 +39,9 @@
         {% if user.is_authenticated %}
           <p data-timetable-empty hidden>No activities scheduled for this day.</p>
           <ul data-timetable-entries aria-labelledby="timetable-date"></ul>
+          <div class="home-timetable__actions">
+            <button type="button" data-timetable-delete-day hidden>Delete this day’s activities</button>
+          </div>
           <form data-timetable-form>
             <label>Activity
               <input name="activity" maxlength="100" required>

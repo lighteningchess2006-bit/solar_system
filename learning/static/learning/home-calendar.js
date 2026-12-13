@@ -13,6 +13,7 @@
   const timetableDate = calendar.querySelector("[data-timetable-date]");
   const entries = calendar.querySelector("[data-timetable-entries]");
   const empty = calendar.querySelector("[data-timetable-empty]");
+  const deleteDay = calendar.querySelector("[data-timetable-delete-day]");
   const status = calendar.querySelector("[data-timetable-status]");
   const dayInput = timetable?.elements.namedItem("day");
   const storageKey = "study-hub-timetable";
@@ -67,6 +68,7 @@
     const dayActivities = activities.filter((entry) => entry.day === selectedDay);
     dayActivities.sort((a, b) => a.start.localeCompare(b.start));
     empty.hidden = dayActivities.length > 0;
+    deleteDay.hidden = dayActivities.length === 0;
     entries.replaceChildren();
     for (const entry of dayActivities) {
       const item = document.createElement("li");
@@ -150,6 +152,12 @@
   calendar.querySelector("[data-calendar-next]").addEventListener("click", () => {
     month.setMonth(month.getMonth() + 1);
     renderMonth();
+  });
+
+  deleteDay?.addEventListener("click", () => {
+    if (!window.confirm(`Delete all activities for ${timetableDate.textContent}?`)) return;
+    save(activities.filter((entry) => entry.day !== selectedDay), "Activities deleted.");
+    timetable.elements.namedItem("activity").focus();
   });
 
   timetable?.addEventListener("submit", (event) => {
