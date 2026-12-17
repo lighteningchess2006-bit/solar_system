@@ -1,0 +1,29 @@
+{% extends 'learning/base.html' %}
+{% block title %}Music | Study Hub{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
+  <h1>Music</h1>
+  <p class="intro">Start with four beats and three notes. All you need for the first two exercises is your hands and voice.</p>
+
+  <section class="welcome" aria-labelledby="rhythm">
+    <h2 id="rhythm">Rhythm</h2>
+    <p>The beat is a steady pulse. Rhythm is the pattern of sounds and silences you play over it.</p>
+    <p>Tap your foot on every beat as you count <strong>1, 2, 3, 4</strong>. Clap on 1, 2 and 4. Keep your foot tapping through the silence on 3.</p>
+  </section>
+
+  <section class="welcome" aria-labelledby="melody">
+    <h2 id="melody">Melody</h2>
+    <p>A melody is a sequence of notes you can sing. Try the same rhythm again, singing a little higher with each clap.</p>
+    <p>Sing <strong>do</strong> on 1, <strong>mi</strong> on 2, rest on 3 and sing <strong>sol</strong> on 4. Now reverse the tune and sing sol, mi, rest, do.</p>
+  </section>
+
+  <section class="welcome" aria-labelledby="chords">
+    <h2 id="chords">Chords</h2>
+    <p>In C major, do, mi and sol are <strong>C, E and G</strong>. Play them together to hear a C major chord.</p>
+    <p>On a piano, find a pair of black keys. C is the white key just to their left. Moving right from C, skip one white key to reach E and skip another to reach G.</p>
+    <details>
+      <summary>What happens if you play G, E and C one at a time?</summary>
+      <p>You hear the descending melody from the last exercise. Playing the notes of a chord one at a time is called an arpeggio.</p>
+    </details>
+  </section>
+{% endblock %}

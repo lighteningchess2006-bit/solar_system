@@ -114,6 +114,10 @@ def science(request):
     return render(request, 'learning/science.html')
 
 
+def music(request):
+    return render(request, 'learning/music.html')
+
+
 def math(request):
     return render(request, 'learning/math.html')
 

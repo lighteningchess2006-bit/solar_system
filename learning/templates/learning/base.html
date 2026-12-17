@@ -14,7 +14,7 @@
   <script src="{% static 'explorer/brain-cursor.js' %}?v=book-page-turn" defer></script>
   {% block extra_styles %}{% endblock %}
   {% with subject=request.resolver_match.url_name %}
-    {% if subject == 'science' or subject == 'math' or subject == 'basketball' or subject == 'basketball_quiz' or subject == 'finance' %}
+    {% if subject == 'science' or subject == 'math' or subject == 'music' or subject == 'basketball' or subject == 'basketball_quiz' or subject == 'finance' %}
       <link rel="stylesheet" href="{% static 'learning/subject-forest.css' %}">
     {% endif %}
   {% endwith %}
