@@ -1,0 +1,38 @@
+#repertoire form { display: grid; gap: .65rem; grid-template-columns: minmax(0, 1fr); }
+#repertoire input, #matches button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .8rem;
+  border: 1px solid #adc3ad;
+  border-radius: .6rem;
+  background: #f6fbf4;
+  color: #143922;
+  font: 1rem/1.4 system-ui, sans-serif;
+  text-align: left;
+}
+#repertoire button { cursor: pointer; }
+#repertoire .button { justify-self: start; margin-top: .5rem; }
+.song-search { position: relative; }
+#matches {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 32vh;
+  overflow: auto;
+  border-radius: .6rem;
+  background: white;
+  box-shadow: 0 8px 24px #0005;
+}
+#matches button { border: none; border-radius: 0; }
+#matches button:is(:hover, :focus) { background: #d4ebce; }
+#repertoire ul { list-style: none; padding: 0; }
+#repertoire li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  overflow-wrap: anywhere;
+  padding: .5rem 0;
+  border-top: 1px solid var(--study-rule);
+}
+#repertoire li button { color: inherit; background: transparent; border: none; text-decoration: underline; padding: .6rem; }

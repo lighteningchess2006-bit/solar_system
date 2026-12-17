@@ -1,8 +1,29 @@
 {% extends 'learning/base.html' %}
+{% load static %}
 {% block title %}Music | Study Hub{% endblock %}
+{% block extra_styles %}
+  <link rel="stylesheet" href="{% static 'learning/music.css' %}">
+  <script defer src="{% static 'learning/music.js' %}"></script>
+{% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
   <h1>Music</h1>
+  <section class="welcome" id="repertoire" data-owner="{{ user.pk|default:'guest' }}">
+    <h2>My music</h2>
+    <form autocomplete="off">
+      <label for="instrument">What instruments do you play?</label>
+      <input id="instrument" list="instruments" placeholder="e.g. Piano" required maxlength="60" pattern=".*\S.*">
+      <datalist id="instruments"></datalist>
+      <label for="song">What songs do you play?</label>
+      <div class="song-search">
+        <input id="song" placeholder="Start typing a song title" maxlength="150" aria-controls="matches">
+        <div id="matches" hidden></div>
+      </div>
+      <button class="button" type="submit">Add to my list</button>
+    </form>
+    <p role="status">Add one instrument at a time, with or without a song. Your list stays in this browser.</p>
+    <ul></ul>
+  </section>
   <p class="intro">Start with four beats and three notes. All you need for the first two exercises is your hands and voice.</p>
 
   <section class="welcome" aria-labelledby="rhythm">
