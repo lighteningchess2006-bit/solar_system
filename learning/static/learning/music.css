@@ -11,7 +11,7 @@
   text-align: left;
 }
 #repertoire button { cursor: pointer; }
-#repertoire .button { justify-self: start; margin-top: .5rem; }
+.song-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: .5rem; }
 .song-search { position: relative; }
 #matches {
   position: absolute;
@@ -36,3 +36,33 @@
   border-top: 1px solid var(--study-rule);
 }
 #repertoire li button { color: inherit; background: transparent; border: none; text-decoration: underline; padding: .6rem; }
+#repertoire li button:first-child:not(:only-child) { text-align: left; padding-left: 0; }
+
+#song-video {
+  max-width: 680px;
+  margin-block: 30px;
+  padding: clamp(14px, 3vw, 24px);
+  color: var(--study-ink);
+  background: #07180cde;
+  border: 1px solid var(--study-rule);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+#video-title { margin: 0 0 1rem; }
+.video-player iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+}
+.video-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin: 1rem 0 0;
+  text-underline-offset: .2em;
+}
+#video-help { margin-bottom: 0; color: var(--study-muted); }

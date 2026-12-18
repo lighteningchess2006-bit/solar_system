@@ -2,8 +2,8 @@
 {% load static %}
 {% block title %}Music | Study Hub{% endblock %}
 {% block extra_styles %}
-  <link rel="stylesheet" href="{% static 'learning/music.css' %}">
-  <script defer src="{% static 'learning/music.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'learning/music.css' %}?v=video">
+  <script defer src="{% static 'learning/music.js' %}?v=video"></script>
 {% endblock %}
 {% block content %}
   <a class="back" href="{% url 'learning:home' %}">&larr; Back to Study Hub</a>
@@ -16,15 +16,26 @@
       <datalist id="instruments"></datalist>
       <label for="song">What songs do you play?</label>
       <div class="song-search">
-        <input id="song" placeholder="Start typing a song title" maxlength="150" aria-controls="matches">
+        <input id="song" placeholder="Song title or YouTube link" maxlength="150" aria-controls="matches song-video">
         <div id="matches" hidden></div>
       </div>
-      <button class="button" type="submit">Add to my list</button>
+      <div class="song-actions">
+        <button class="button" type="submit">Add to my list</button>
+        <a href="#song-video" id="video-jump" hidden>View video &darr;</a>
+      </div>
     </form>
     <p role="status">Add one instrument at a time, with or without a song. Your list stays in this browser.</p>
     <ul></ul>
   </section>
-  <p class="intro">Start with four beats and three notes. All you need for the first two exercises is your hands and voice.</p>
+  <section id="song-video" tabindex="-1" aria-labelledby="video-title" data-catalog="{% static 'learning/music-videos.json' %}" hidden>
+    <h2 id="video-title" aria-live="polite"></h2>
+    <div class="video-player"></div>
+    <p class="video-links">
+      <a id="watch-video" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+      <a id="find-video" target="_blank" rel="noopener noreferrer">Search YouTube</a>
+    </p>
+    <p id="video-help">No matching video yet. Search YouTube and paste a video link into the song field to watch it here.</p>
+  </section>
 
   <section class="welcome" aria-labelledby="rhythm">
     <h2 id="rhythm">Rhythm</h2>
