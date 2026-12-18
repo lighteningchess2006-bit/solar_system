@@ -225,7 +225,7 @@ get('[data-roster] form').onsubmit = event => {
 };
 box.ontoggle = boxScore;
 
-const commands = { q: 'shoot', c: 'pass', e: 'lob' };
+const commands = { q: 'shoot', c: 'pass', e: 'lob', f: 'steal' };
 const movement = ['r', 'a', 'd', 's', 'w', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 arena.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey || event.target !== canvas) return;
@@ -288,7 +288,7 @@ for (const button of actions) {
   pointerControl(button, () => {
     button.classList.add('is-down');
     if (key === 'boost') touch.boost = true;
-    else game.action(key);
+    else game.action(key === 'lob' && !game.onOffense ? 'steal' : key);
   }, () => {
     button.classList.remove('is-down');
     if (key === 'boost') touch.boost = false;

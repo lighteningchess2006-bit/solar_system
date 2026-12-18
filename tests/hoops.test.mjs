@@ -57,6 +57,21 @@ test('a violation turns the ball over and activates defensive controls', () => {
   assert.equal(m.hold, null);
 });
 
+test('steal and lob are separate actions on opposite possessions', () => {
+  const m = new Match();
+  Object.assign(m.players[1], { x: 25, y: 7 });
+  m.action('steal');
+  assert.equal(m.flight, null);
+  m.action('lob');
+  assert.equal(m.flight.kind, 'lob');
+  m.checkBall(1);
+  const defender = m.players[m.control];
+  m.action('lob');
+  assert.equal(defender.reach, 0);
+  m.action('steal');
+  assert.ok(defender.reach > 0);
+});
+
 test('a tie after regulation starts a 30-second overtime', () => {
   const m = new Match();
   m.period = 4;

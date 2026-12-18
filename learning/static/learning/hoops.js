@@ -123,7 +123,7 @@ export class Match {
       } else if (key === 'shoot' && !p.cooldown) {
         p.jump = .58;
         p.cooldown = .85;
-      } else if (key === 'lob' && !this.flight && !p.cooldown) {
+      } else if (key === 'steal' && !this.flight && !p.cooldown) {
         p.reach = .32;
         p.cooldown = 1.1;
         if (distance(p, this.owner) < 1.55 && Math.random() < .36 + (p.defence - 80) * .011) {
