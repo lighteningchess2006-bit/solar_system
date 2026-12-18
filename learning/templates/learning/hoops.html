@@ -1,0 +1,67 @@
+﻿<section class="arena" aria-labelledby="arena-title" data-arena>
+  <div class="arena-bar">
+    <div class="arena-title-row">
+      <h2 id="arena-title">Full Court <span>2 on 2</span></h2>
+      <button type="button" data-sound aria-pressed="false">Sound off</button>
+    </div>
+    <div class="arena-buttons">
+      <button type="button" data-mode>Watch CPU</button>
+      <button type="button" data-speed hidden>1× speed</button>
+      <button type="button" data-toggle class="arena-primary">Play game</button>
+      <button type="button" data-new>New game</button>
+    </div>
+  </div>
+  <div class="score-strip" aria-label="Scoreboard">
+    <div class="team tide"><span>Tide</span><b data-home>0</b></div>
+    <div class="clock"><span data-period>Q1</span> <b data-time>1:00</b></div>
+    <div class="shot-clock" aria-label="Shot clock" data-clock>24</div>
+    <div class="team blaze"><b data-away>0</b><span>Blaze</span></div>
+  </div>
+  <canvas width="1280" height="720" tabindex="0" data-floor aria-label="Full court basketball. Press Enter to play or pause." aria-describedby="arena-help"></canvas>
+  <div class="arena-pad" data-pad>
+    <div class="stick" data-stick aria-label="Drag to move"><i></i></div>
+    <div class="pad-keys">
+      <button type="button" data-action="boost">Sprint</button>
+      <button type="button" data-action="pass">Pass</button>
+      <button type="button" data-action="lob">Lob</button>
+      <button type="button" data-action="shoot">Shoot</button>
+    </div>
+  </div>
+  <div class="arena-info">
+    <strong role="status" data-call>Play as Tide or watch both teams compete.</strong>
+    <span>4 × 60 seconds · 30-second overtime</span>
+  </div>
+  <div id="arena-help">
+    <p>Follow the yellow marker. Tide attacks to the right. Hold Shoot and release in the green zone. On defence, your player tracks their opponent until you move.</p>
+    <div class="key-guide">
+      <span><kbd>WASD</kbd> / <kbd>↑ ← ↓ →</kbd> Move</span>
+      <span><kbd>R</kbd> Sprint</span>
+      <span><kbd>Q</kbd> Shoot / block</span>
+      <span><kbd>C</kbd> Pass / switch</span>
+      <span><kbd>E</kbd> Lob / steal</span>
+      <span><kbd>P</kbd> Pause</span>
+    </div>
+  </div>
+  <details data-box>
+    <summary>Box score</summary>
+    <div class="stat-scroll">
+      <table>
+        <thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3PM</th><th>AST</th><th>REB</th><th>STL</th><th>BLK</th><th>TO</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+  <details data-roster>
+    <summary>Choose lineups</summary>
+    <form>
+      <div class="lineups">
+        <label>Tide · 1<select></select><small></small></label>
+        <label>Tide · 2<select></select><small></small></label>
+        <label>Blaze · 1<select></select><small></small></label>
+        <label>Blaze · 2<select></select><small></small></label>
+      </div>
+      <button class="arena-primary" type="submit">Start new matchup</button>
+    </form>
+  </details>
+  <noscript>Turn on JavaScript to play Full Court.</noscript>
+</section>

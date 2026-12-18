@@ -1,0 +1,115 @@
+﻿.arena {
+  --mint: #4af2d8;
+  --coral: #ff876b;
+  color: #eff6ff;
+  background: #0a1525;
+  border: 1px solid #50667a;
+  box-shadow: 0 18px 52px #02081355;
+  border-radius: 20px;
+  overflow: hidden;
+  font: 500 15px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.arena [hidden] { display: none; }
+.arena-bar, .arena-info, .arena-buttons, .key-guide, .arena-pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.arena-bar { padding: 16px 20px; }
+.arena-title-row { display: flex; align-items: center; gap: 16px; }
+.arena h2 { margin: 0; font: italic 950 clamp(22px, 4vw, 33px)/1.1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: -.04em; }
+.arena h2 span { font-size: .63em; color: var(--mint); white-space: nowrap; }
+.arena button, .arena select {
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid #425773;
+  background: #172a42;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+}
+.arena button:hover { background: #273f60; }
+.arena [data-sound] { background: transparent; color: #c2d1e3; padding: 6px 9px; font-size: 13px; }
+.arena .arena-primary, .arena .arena-primary:hover, .arena [data-action="shoot"] { background: var(--mint); color: #05252a; border-color: transparent; }
+.arena button:active, .arena button.is-down { filter: brightness(.8); }
+.arena :focus-visible { outline: 3px solid #ffdf61; outline-offset: -3px; }
+.score-strip {
+  background: #050d1b;
+  border-block: 1px solid #344661;
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  align-items: stretch;
+  text-align: center;
+  font-size: clamp(13px, 2vw, 21px);
+  font-weight: 900;
+}
+.team, .clock, .shot-clock { display: flex; gap: clamp(5px, 1.8vw, 24px); align-items: center; justify-content: center; padding: 6px clamp(4px, 1vw, 16px); }
+.team { text-transform: uppercase; font-style: italic; letter-spacing: .04em; }
+.tide { color: var(--mint); background: linear-gradient(110deg,#10525e,#0a2030); }
+.blaze { color: var(--coral); background: linear-gradient(110deg,#251927,#712931); }
+.team b { font-size: 1.5em; min-width: 1.6em; font-style: normal; color: white; }
+.clock { font-size: 1.24em; }
+.clock span { color: #b7c9dd; font-size: .74em; }
+.shot-clock { color: #ff705e; font-size: 1.16em; min-width: 2.5em; border-left: 1px solid #344661; }
+.shot-clock.urgent { background: #c4312b; color: white; }
+.arena canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.arena-info, #arena-help, .arena details { padding: 14px 20px; }
+.arena-info { background: #13253a; }
+.arena-info strong { color: var(--mint); }
+.arena-info span, #arena-help, .arena small { color: #c2d1e3; }
+#arena-help p { margin: 0 0 12px; }
+.key-guide { justify-content: flex-start; gap: 10px 18px; font-size: 14px; }
+.key-guide kbd { font: 700 13px system-ui, sans-serif; color: white; background: #243750; border-bottom: 2px solid #476078; border-radius: 4px; padding: 3px 6px; }
+.arena details { border-top: 1px solid #304059; }
+.arena summary, .classic-drill summary { cursor: pointer; font-weight: bold; }
+.classic-drill { margin-top: 22px; }
+.classic-drill summary { display: list-item; }
+.arena table { border-collapse: collapse; width: 100%; text-align: right; white-space: nowrap; }
+.stat-scroll { overflow-x: auto; margin-top: 12px; }
+.arena th, .arena td { padding: 8px; border-bottom: 1px solid #263850; }
+.arena th:first-child, .arena td:first-child { text-align: left; }
+.arena tbody tr:nth-child(-n+2) td:first-child { color: var(--mint); }
+.arena tbody tr:nth-child(n+3) td:first-child { color: var(--coral); }
+.lineups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 14px; margin: 16px 0; }
+.lineups label { display: grid; gap: 6px; color: var(--mint); }
+.lineups label:nth-child(n+3) { color: var(--coral); }
+.lineups select { color: #fff; width: 100%; }
+.arena-pad { display: none; flex-wrap: nowrap; padding: 10px 14px; user-select: none; touch-action: none; }
+.stick {
+  position: relative;
+  width: 98px;
+  aspect-ratio: 1;
+  border: 1px solid #506b87;
+  border-radius: 50%;
+  background: radial-gradient(circle, #314865, #162a40);
+}
+.stick i { position: absolute; inset: 28%; border-radius: 50%; background: #a3bcd4; box-shadow: 0 3px 12px #0009; }
+.pad-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pad-keys button { touch-action: none; padding: 10px clamp(7px, 2vw, 20px); min-height: 44px; }
+@media (any-pointer: coarse), (max-width: 760px) {
+  .arena-pad { display: flex; }
+  .arena-buttons { gap: 6px; }
+  .arena { font-size: 13px; }
+  .arena-bar, .arena-info, #arena-help, .arena details { padding: 12px; }
+  .arena-buttons button { padding: 8px 10px; }
+}
+@media (max-width: 880px) {
+  .arena-title-row { flex: 1 0 100%; justify-content: space-between; }
+  .arena-buttons { flex: 1 0 100%; }
+  .arena-buttons button { flex-grow: 1; }
+}
+@media (min-width: 881px) and (max-height: 790px) {
+  .arena canvas { max-height: 78vh; object-fit: contain; }
+}
+@media (max-width: 600px) and (pointer: coarse) {
+  .key-guide { display: none; }
+  #arena-help p { margin: 0; }
+}
+@media (max-width: 370px) {
+  .arena-pad { padding: 8px; }
+  .stick { width: 74px; }
+}
